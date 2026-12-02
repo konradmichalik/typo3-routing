@@ -37,6 +37,7 @@ final readonly class CourseSearchController implements RouteControllerInterface
 | [Typed controller arguments](arguments.md) | Type coercion, backed enums, Extbase entity binding, variadics, uploaded files, and overriding the source with `#[Param]` |
 | [URL generation](url-generation.md) | `routing:uri` / `routing:uris` Fluid ViewHelpers and the PHP generator, so a path is never duplicated |
 | [List/detail endpoints for database records](records.md) | A recipe combining the above for exposing a table, and why that stays a recipe rather than a feature |
+| [Migrating an existing endpoint](migration.md) | Moving a PSR-15 middleware, an `eID` script or a `typeNum` page to a `#[Route]`, with before and after code |
 
 Two consequences of that shape are worth stating up front, because they explain most of what follows:
 

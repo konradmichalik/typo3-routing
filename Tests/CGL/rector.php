@@ -12,7 +12,6 @@ declare(strict_types=1);
  */
 
 use Rector\Config\RectorConfig;
-use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
 use Rector\PostRector\Rector\NameImportingPostRector;
 use Rector\Set\ValueObject\LevelSetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
@@ -24,14 +23,14 @@ use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
 $rootPath = dirname(__DIR__, 2);
 
 return RectorConfig::configure()
-    ->withPaths([
+    ->withPaths(array_filter([
         $rootPath.'/Classes',
         $rootPath.'/Configuration',
         $rootPath.'/ext_emconf.php',
-        $rootPath.'/ext_localconf.php',
+        is_file($rootPath.'/ext_localconf.php') ? $rootPath.'/ext_localconf.php' : null,
         $rootPath.'/Tests/Unit',
         $rootPath.'/Tests/Functional',
-    ])
+    ]))
     ->withPhpVersion(PhpVersion::PHP_82)
     ->withSets([
         Typo3SetList::CODE_QUALITY,
@@ -51,13 +50,10 @@ return RectorConfig::configure()
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])
     ->withSkip([
-        __DIR__.'/**/Configuration/ExtensionBuilder/*',
         NameImportingPostRector::class => [
             'ext_localconf.php',
             'ext_tables.php',
-            'ClassAliasMap.php',
         ],
-        NullToStrictStringFuncCallArgRector::class,
     ])
     ->withTypeCoverageLevel(0)
     ->withDeadCodeLevel(0)

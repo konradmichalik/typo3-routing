@@ -5,10 +5,10 @@
 # TYPO3 extension `typo3_routing`
 
 [![Latest Stable Version](https://typo3-badges.dev/badge/typo3_routing/version/shields.svg)](https://extensions.typo3.org/extension/typo3_routing)
-![TYPO3](https://img.shields.io/badge/TYPO3-13.4%20%7C%2014.3-orange.svg)
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/typo3_routing/typo3/shields.svg)](https://extensions.typo3.org/extension/typo3_routing)
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/konradmichalik/typo3-routing/php?logo=php)](https://packagist.org/packages/konradmichalik/typo3-routing)
-[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-routing/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-routing/actions/workflows/cgl.yml)
 [![Coverage](https://coveralls.io/repos/github/konradmichalik/typo3-routing/badge.svg?branch=main)](https://coveralls.io/github/konradmichalik/typo3-routing)
+[![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-routing/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-routing/actions/workflows/cgl.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-routing/tests.yml?label=tests&logo=github)](https://github.com/konradmichalik/typo3-routing/actions/workflows/tests.yml)
 [![License](https://poser.pugx.org/konradmichalik/typo3-routing/license)](LICENSE.md)
 
@@ -33,15 +33,15 @@ The frontend has no equivalent to the backend-only [`Configuration/Backend/AjaxR
 
 ### Requirements
 
-* TYPO3 >= 13.4
-* PHP 8.2+
+* TYPO3 13.4 LTS or 14.x
+* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 
 [![Packagist](https://img.shields.io/packagist/v/konradmichalik/typo3-routing?label=version&logo=packagist)](https://packagist.org/packages/konradmichalik/typo3-routing)
 [![Packagist Downloads](https://img.shields.io/packagist/dt/konradmichalik/typo3-routing?color=brightgreen)](https://packagist.org/packages/konradmichalik/typo3-routing)
 
-``` bash
+```bash
 composer require konradmichalik/typo3-routing
 ```
 

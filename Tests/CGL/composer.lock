@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dec6fedbd50123a674f626276e7662f0",
+    "content-hash": "ab0888cd4b03eadb0ee455e9b403f6bf",
     "packages": [],
     "packages-dev": [
         {
@@ -4289,16 +4289,16 @@
         },
         {
             "name": "ssch/typo3-rector",
-            "version": "v3.17.0",
+            "version": "v3.18.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sabbelasichon/typo3-rector.git",
-                "reference": "cb10945312937426546c8abf4e8b12b3d84cc82f"
+                "reference": "8aa08a914269005919ef4d8da87c6e4ef9a15f70"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sabbelasichon/typo3-rector/zipball/cb10945312937426546c8abf4e8b12b3d84cc82f",
-                "reference": "cb10945312937426546c8abf4e8b12b3d84cc82f",
+                "url": "https://api.github.com/repos/sabbelasichon/typo3-rector/zipball/8aa08a914269005919ef4d8da87c6e4ef9a15f70",
+                "reference": "8aa08a914269005919ef4d8da87c6e4ef9a15f70",
                 "shasum": ""
             },
             "require": {
@@ -4402,8 +4402,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-06T21:14:09+00:00",
-            "published-time": "2026-11-06T21:14:15+00:00"
+            "time": "2026-12-04T09:57:06+00:00",
+            "published-time": "2026-12-04T09:58:04+00:00"
         },
         {
             "name": "symfony/config",

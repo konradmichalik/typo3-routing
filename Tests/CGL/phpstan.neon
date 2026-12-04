@@ -26,6 +26,14 @@ parameters:
 		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
 
+	# Members used only by tests count as dead code.
+	shipmonkDeadCode:
+		usageExcluders:
+			tests:
+				enabled: true
+				devPaths:
+					- %currentWorkingDirectory%/../../Tests
+
 	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 
 	typo3:
@@ -38,14 +46,6 @@ parameters:
 	cognitive_complexity:
 		class: 48
 		function: 13
-
-	# Usages in tests count, so fixtures and test helpers are not reported as dead code.
-	shipmonkDeadCode:
-		usageExcluders:
-			tests:
-				enabled: true
-				devPaths:
-					- %currentWorkingDirectory%/../../Tests
 
 	ignoreErrors:
 		# These base controllers are deliberately overridden by concrete fixtures to test route

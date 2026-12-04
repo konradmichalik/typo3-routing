@@ -18,8 +18,7 @@ This extension lets you register **frontend endpoints via PHP attributes** on co
 
 The frontend has no equivalent to the backend-only [`Configuration/Backend/AjaxRoutes.php`](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/ApiOverview/Backend/Ajax.html); closing that gap is where this extension started, though a `#[Route]` today carries considerably more than a path-to-controller mapping.
 
-> [!NOTE]
-> The goal is a familiar, Symfony-Routing-like developer experience: declare a frontend endpoint with a single `#[Route]` attribute instead of wiring a custom middleware and duplicating the path across PHP and JavaScript.
+The goal is a familiar, Symfony-Routing-like developer experience: declare a frontend endpoint with a single `#[Route]` attribute instead of wiring a custom middleware and duplicating the path across PHP and JavaScript.
 
 ## ✨ Features
 
@@ -47,7 +46,6 @@ composer require konradmichalik/typo3-routing
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/typo3_routing/version/shields.svg)](https://extensions.typo3.org/extension/typo3_routing)
 [![TER downloads](https://typo3-badges.dev/badge/typo3_routing/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_routing)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_routing).

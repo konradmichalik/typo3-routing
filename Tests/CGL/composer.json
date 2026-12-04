@@ -65,7 +65,7 @@
 			"@lint:php"
 		],
 		"lint:composer": "@fix:composer --dry-run",
-		"lint:editorconfig": "ec --git-only",
+		"lint:editorconfig": "ec --git-only -d ../..",
 		"lint:language": "@composer validate-translations ../../Resources/Private/Language",
 		"lint:php": "@fix:php --dry-run",
 		"migration": [

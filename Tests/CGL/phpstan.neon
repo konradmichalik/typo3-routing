@@ -26,9 +26,6 @@ parameters:
 		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
 
-	type_coverage:
-		constant: 0 # TODO: Set to 100, when PHP 8.3 is minimum requirement
-
 	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 
 	typo3:

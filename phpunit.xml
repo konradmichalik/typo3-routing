@@ -5,6 +5,7 @@
          displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnSkippedTests="true"
          bootstrap="Tests/Unit/UnitTestsBootstrap.php"
+         cacheDirectory=".Build/.phpunit.cache"
          colors="true"
          failOnRisky="true"
          failOnWarning="true"
@@ -22,7 +23,9 @@
     </testsuites>
     <coverage>
         <report>
-            <php outputFile=".Build/coverage/unit.cov"/>
+            <clover outputFile=".Build/coverage/clover.xml"/>
+            <html outputDirectory=".Build/coverage/html"/>
+            <text outputFile="php://stdout" showOnlySummary="true"/>
         </report>
     </coverage>
     <logging>

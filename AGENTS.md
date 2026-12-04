@@ -23,6 +23,7 @@ TYPO3 extension `typo3_routing` (`konradmichalik/typo3-routing`). It registers f
 - `Configuration/`: `Services.php` (registers the compiler pass), `Services.yaml` (`RouteDispatcher` and `RouteUrlGenerator` are public), `RequestMiddlewares.php`
 - `ext_conf_template.txt`: `exclusivePrefixes` (404 semantics only) and `trailingSlash`
 - `docs/`: user documentation
+- `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests, fixture extensions `routing_test` and `routing_benchmark` under `Tests/Functional/Fixtures/Extensions/`
 - `Tests/CGL/`: isolated Composer project with the code style and analysis tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
 
@@ -39,11 +40,11 @@ Requires [DDEV](https://ddev.readthedocs.io/en/stable/). Quality tools live in `
 
 ```bash
 ddev start
-ddev cgl lint                  # PHP CS Fixer, EditorConfig, composer-normalize
+ddev cgl lint                  # Composer, EditorConfig, language files, PHP CS Fixer
 ddev cgl fix                   # auto-fix
 ddev cgl sca                   # PHPStan
 ddev cgl migration             # Rector
-ddev cgl analyze:dependencies  # missing and unused dependencies
+ddev cgl analyze               # missing and unused Composer dependencies
 
 ddev install all               # real TYPO3 13 and 14 instances under .Build/<version>
 ddev 14 typo3 routing:debug    # TYPO3 CLI in one instance
@@ -55,27 +56,28 @@ ddev 14 typo3 routing:debug    # TYPO3 CLI in one instance
 ddev composer test             # unit and functional tests, no coverage
 ddev composer test:coverage    # both suites with coverage (pcov), merged by phpcov into .Build/coverage/clover.xml
 ddev composer test:unit        # unit tests only
-ddev composer test:functional  # functional tests only, need a database
+ddev composer test:functional  # functional tests only
 ```
 
-Functional tests need database credentials via `typo3Database*` environment variables. `.ddev/config.yaml` sets them to the local DDEV database, the reusable CI workflow provides its own. Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml` only, not in `phpunit.functional.xml`. The unit bootstrap `Tests/Unit/UnitTestsBootstrap.php` initializes the TYPO3 `Environment` once per process.
+Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs fail on warnings and risky tests. Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml` only, not in `phpunit.functional.xml`. The unit bootstrap `Tests/Unit/UnitTestsBootstrap.php` initializes the TYPO3 `Environment` once per process.
 
 CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14.3, with highest and lowest dependencies, unit and functional tests in every job. It also runs CGL (PHPStan against the locked TYPO3 13.4 and against 14.3), a security workflow and OpenSSF Scorecard.
 
 ## Code style and static analysis
 
-- PHPStan level 8 with `phpstan-typo3-preset` (`Tests/CGL/phpstan.neon`). Custom request attributes need a `requestGetAttributeMapping` entry
+- PHPStan level 8 with `phpstan-typo3-preset` (`Tests/CGL/phpstan.neon`). Custom request attributes need a `requestGetAttributeMapping` entry. Exceptions go below the marked line with a comment, the baseline is a last resort
 - Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) runs inside `ddev cgl sca`, usages in tests do not count. Public API that nothing in the repository calls needs `@api`. `#[Route]` targets are unknown to the detector and go into `Tests/CGL/phpstan-baseline.neon` with a reason. `sca:php` loads `Tests/CGL/phpstan-autoload.php`, the project autoloader plus a stand-in parent for the deliberately broken `Tests/Support/Broken` classes
 - The ttt PHPStan rule `ttt.directGlobalState` (`Tests/CGL/phpstan.neon`) flags direct changes of `$GLOBALS`, `putenv()` and singletons in unit tests. Use the ttt attribute instead. Where the value is no constant expression, ignore the identifier with a reason
-- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset` (`Tests/CGL/.php-cs-fixer.php`)
+- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset` (`Tests/CGL/.php-cs-fixer.php`). It generates the license header, run `ddev cgl fix:php`
 - Rector for TYPO3 and PHP 8.2 modernization (`Tests/CGL/rector.php`)
 - `declare(strict_types=1)` everywhere, `final readonly` where sensible
 - Keep 100% line coverage
-- New exception codes are `1750000xxx`. Take the next number above the highest one on `main` and in open pull requests; `ExceptionCodeUniquenessTest` fails on any ten-digit code used twice
+- Read the current time from the injected `Context` (`$this->context->getAspect('date')`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/`. Tests that reach such code need `#[FreezeTime]` from ttt
+- New exception codes are `1750000xxx`. Take the next number above the highest one on `main` and in open pull requests; `ExceptionCodeUniquenessTest` fails on any ten-digit code used twice, `konradmichalik/phpstan-exception-codes` on any `throw` without a code between `1000000000` and `2147483647`
 
 ## Git workflow
 
 - Branch from `main`, open a pull request
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
-- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, the rest is Changed. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
 - No co-author trailers

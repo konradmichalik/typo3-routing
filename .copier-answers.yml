@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 0.1.0
+_src_path: https://github.com/konradmichalik/typo3-extension-template.git
+author_email: hej@konradmichalik.dev
+author_name: Konrad Michalik
+category: fe
+composer_name: konradmichalik/typo3-routing
+copyright_year: 2026
+description: Register frontend endpoints via PHP attributes on controller methods,
+    as an attribute-based alternative to the missing frontend counterpart of AjaxRoutes.php.
+extension_key: typo3_routing
+functional_tests: true
+icon_file: Extension.png
+php_min: '8.2'
+php_namespace: KonradMichalik\Typo3Routing
+repository_name: typo3-routing
+ter_publish: true
+title: Routing
+typo3_constraint: ^13.4 || ^14.0
+typoscript: false
+vendor: konradmichalik

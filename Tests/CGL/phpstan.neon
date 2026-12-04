@@ -1,7 +1,10 @@
 includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
+	- %rootDir%/../../phpstan/phpstan-phpunit/extension.neon
+	- %rootDir%/../../phpstan/phpstan-phpunit/rules.neon
 	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
 	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	# ttt comes from the root project, its rule flags direct changes of global state in tests
 	- ../../vendor/konradmichalik/ttt/extension.neon
 	- phpstan-baseline.neon
 
@@ -11,6 +14,7 @@ parameters:
 	scanDirectories:
 		- ../../vendor
 		- ../../Tests/Support
+	# The dead code detector finds route targets, TCA callbacks and TypoScript through Configuration.
 	paths:
 		- ../../Classes
 		- ../../Configuration
@@ -21,6 +25,11 @@ parameters:
 	excludePaths:
 		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
+
+	type_coverage:
+		constant: 0 # TODO: Set to 100, when PHP 8.3 is minimum requirement
+
+	# Project-specific rule exceptions go below this line, each with a comment explaining why.
 
 	typo3:
 		requestGetAttributeMapping:
@@ -33,8 +42,7 @@ parameters:
 		class: 48
 		function: 13
 
-	# These base controllers are deliberately overridden by concrete fixtures to test route
-	# inheritance (see docs/routes/route-groups.md) — marking them final would break that override.
+	# Usages in tests count, so fixtures and test helpers are not reported as dead code.
 	shipmonkDeadCode:
 		usageExcluders:
 			tests:
@@ -43,6 +51,8 @@ parameters:
 					- %currentWorkingDirectory%/../../Tests
 
 	ignoreErrors:
+		# These base controllers are deliberately overridden by concrete fixtures to test route
+		# inheritance (see docs/routes/route-groups.md), marking them final would break that override.
 		-
 			identifier: ergebnis.finalInAbstractClass
 			path: ../../Tests/Unit/Fixtures/*

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:typo3_routing/Resources/Private/Language/locallang.xlf" date="2026-01-01T00:00:00Z" product-name="typo3_routing">
+		<header/>
+		<body>
+			<trans-unit id="extension.title" resname="extension.title">
+				<source>Routing</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -460,7 +460,7 @@ final class ArgumentSpecFactoryTest extends TestCase
     }
 
     /**
-     * @return list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}>
+     * @return list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed, min?: int|float, max?: int|float, minLength?: int, maxLength?: int}>
      */
     private function build(string $method, string $path, ?string $host = null): array
     {

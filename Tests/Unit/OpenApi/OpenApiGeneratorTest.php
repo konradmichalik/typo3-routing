@@ -95,8 +95,9 @@ final class OpenApiGeneratorTest extends TestCase
 
         $document = $this->generator($registry)->generate('My API', '2.0.0', '/api/');
 
-        self::assertArrayHasKey('/api/x', $document['paths']);
-        self::assertCount(1, $document['paths']);
+        $paths = $document['paths'];
+        self::assertIsArray($paths);
+        self::assertSame(['/api/x'], array_keys($paths));
     }
 
     #[Test]

@@ -65,7 +65,7 @@ final class RouteInvokerTest extends FunctionalTestCase
     #[Test]
     public function isPubliclyAvailableFromTheContainer(): void
     {
-        self::assertInstanceOf(RouteInvoker::class, $this->getContainer()->get(RouteInvoker::class));
+        self::assertTrue($this->getContainer()->has(RouteInvoker::class));
     }
 
     /**

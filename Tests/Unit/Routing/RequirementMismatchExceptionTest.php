@@ -32,7 +32,9 @@ final class RequirementMismatchExceptionTest extends TestCase
     #[Test]
     public function isAResourceNotFoundException(): void
     {
-        self::assertInstanceOf(ResourceNotFoundException::class, $this->exception());
+        $this->expectException(ResourceNotFoundException::class);
+
+        throw $this->exception();
     }
 
     #[Test]

@@ -12,24 +12,6 @@ parameters:
 			count: 2
 			path: ../Functional/Fixtures/Extensions/routing_benchmark/Resources/Private/Scripts/benchmark.php
 
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''KonradMichalik\\\\Typo3Routing\\\\Routing\\\\RouteInvoker'' and KonradMichalik\\Typo3Routing\\Routing\\RouteInvoker will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: ../Functional/Routing/RouteInvokerTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of static method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\|ArrayAccess given\.$#'
-			identifier: argument.type
-			count: 1
-			path: ../Unit/OpenApi/OpenApiGeneratorTest.php
-
-		-
-			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Symfony\\\\Component\\\\Routing\\\\Exception\\\\ResourceNotFoundException'' and KonradMichalik\\Typo3Routing\\Routing\\RequirementMismatchException will always evaluate to true\.$#'
-			identifier: staticMethod.alreadyNarrowedType
-			count: 1
-			path: ../Unit/Routing/RequirementMismatchExceptionTest.php
-
 		# Route targets declared with #[Route]. The dead code detector only knows routes from Configuration/*.php.
 		-
 			message: '#^Unused KonradMichalik\\Typo3Routing\\Controller\\SwaggerUiController\:\:(openApiJson|docs) \(all usages excluded by tests excluder\)$#'

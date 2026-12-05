@@ -67,8 +67,7 @@ parameters:
 			identifier: shipmonk.deadProperty.neverWritten
 			path: ../../Tests/Unit/Fixtures/*
 
-		# Route targets declared with #[Route] are called by the router. The dead code detector only knows routes
-		# from Configuration/*.php, so the tests are the only usages it sees.
+		# Route targets declared with #[Route] are called by the router, which the dead code detector does not follow.
 		-
 			identifier: shipmonk.deadMethod
 			path: ../../Classes/Controller/SwaggerUiController.php

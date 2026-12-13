@@ -28,7 +28,7 @@ public function show(int $id, int $page = 1, ?string $sort = null, ServerRequest
 ```
 
 > [!NOTE]
-> [`requirements`](route-attribute.md#requirements) validates the *format* (regex) of inputs and runs first; typed parameters handle the *type* mapping. Use them together: a placeholder constrained by `requirements: ['id' => '\d+']` plus an `int $id` parameter gives you a guaranteed, type-safe value.
+> [`requirements`](../reference/route-attribute.md#requirements) validates the *format* (regex) of inputs and runs first; typed parameters handle the *type* mapping. Use them together: a placeholder constrained by `requirements: ['id' => '\d+']` plus an `int $id` parameter gives you a guaranteed, type-safe value.
 >
 > Unsupported parameter shapes (union/intersection types, non-request objects, pure non-backed enums) are rejected at compile time with a clear `LogicException`, so misuse surfaces during container build, not at runtime.
 
@@ -75,7 +75,7 @@ A malformed identifier (not an integer) yields a **400**, same as an invalid `in
 > `getObjectByIdentifier()` respects Extbase's enable-fields (a hidden/deleted record resolves as **404**), but does not restrict by storage page or apply a workspace overlay — a record on any page/pid is resolvable by uid.
 
 > [!WARNING]
-> Entity binding resolves **any** valid identifier — it is a lookup, not an authorization check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](../features/authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
+> Entity binding resolves **any** valid identifier — it is a lookup, not an authorization check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
 
 Building a list *and* detail endpoint over the same table is common enough to have its own recipe: see [Records](records.md).
 
@@ -116,7 +116,7 @@ public function upload(UploadedFileInterface $file, string $title, ?UploadedFile
 - A `#[Param(source:)]`, a `{placeholder}` of the same name and a requirement (on `#[Route]` or `#[Param]`) are rejected at compile time.
 - An `array` parameter bound from a form field of the same request needs a bracketed field name (`tags[]`). PHP parses a multipart body like a form, so a repeated plain `tags` field keeps only its last value.
 
-The extension validates neither size nor media type. Check `getSize()` in the controller. `getClientMediaType()` and `getClientFilename()` are whatever the client sent, so treat both as untrusted input: verify the type from the file content on the server (for example with `finfo`) before relying on it. The [OpenAPI export](../operating/openapi.md) describes such a route with a `multipart/form-data` request body in which the file is `{"type": "string", "format": "binary"}`.
+The extension validates neither size nor media type. Check `getSize()` in the controller. `getClientMediaType()` and `getClientFilename()` are whatever the client sent, so treat both as untrusted input: verify the type from the file content on the server (for example with `finfo`) before relying on it. The [OpenAPI export](openapi.md) describes such a route with a `multipart/form-data` request body in which the file is `{"type": "string", "format": "binary"}`.
 
 ## Overriding the source with `#[Param]`
 
@@ -126,8 +126,8 @@ By default the lookup key is the parameter name and the source is auto-derived. 
 |---------------|------------------------------------------------------------------------|
 | `name`        | Read a different input/path key than the parameter name.               |
 | `source`      | Pin the source: `path`, `query`, `body` (form or JSON), or `input` (query + body). |
-| `requirement` | Regex the value must satisfy, equivalent to a [`requirements`](route-attribute.md#requirements) entry on the `#[Route]`. |
-| `description` | Human-readable summary of the parameter, surfaced in the [OpenAPI export](../operating/openapi.md). |
+| `requirement` | Regex the value must satisfy, equivalent to a [`requirements`](../reference/route-attribute.md#requirements) entry on the `#[Route]`. |
+| `description` | Human-readable summary of the parameter, surfaced in the [OpenAPI export](openapi.md). |
 | `min`, `max`  | Inclusive range of an `int` or `float` parameter. See [Value constraints](#value-constraints). |
 | `minLength`, `maxLength` | Inclusive length of a `string` parameter, in characters. See [Value constraints](#value-constraints). |
 
@@ -192,8 +192,8 @@ public function search(
 - **Only a received value is checked at request time.** A missing or empty parameter falls back to its PHP default unchecked, so `string $q = ''` with `minLength: 2` accepts both a missing `q` and an empty `?q=`. A path placeholder is the exception, see below.
 - **Path placeholders answer `400` too.** A `requirement` decides whether the route matches at all, so its violation is a `404`. A constraint is checked once the route is known, like the type of the value, so `/api/blog/0` with `#[Param(min: 1)] int $page` is a `400`, the same as `/api/blog/abc` for an `int $page` without a requirement.
 - **A variadic is checked per element**: `#[Param(min: 1)] int ...$ids` rejects `?ids[]=3&ids[]=0`.
-- **`routing:debug <route>`** lists them in the argument's line (`$limit (int, from input, min: 1, max: 100)`), and `getArguments()` reports them as optional keys for [consumers of the metadata API](../background/extending.md).
-- **The [OpenAPI export](../operating/openapi.md)** states them as `minimum`, `maximum`, `minLength` and `maxLength` on the schema of the path or query parameter, or of the request-body property.
+- **`routing:debug <route>`** lists them in the argument's line (`$limit (int, from input, min: 1, max: 100)`), and `getArguments()` reports them as optional keys for [consumers of the metadata API](../extending.md).
+- **The [OpenAPI export](openapi.md)** states them as `minimum`, `maximum`, `minLength` and `maxLength` on the schema of the path or query parameter, or of the request-body property.
 
 Rejected at build time, so the route definition never contradicts itself:
 
@@ -204,5 +204,5 @@ Rejected at build time, so the route definition never contradicts itself:
 - `min` greater than `max`, `minLength` greater than `maxLength`, or a negative length: no value could pass.
 - A `min` or `max` of `INF`, `-INF` or `NAN`: it bounds nothing and cannot be exported to JSON.
 - A float `min` or `max` on an `int` parameter, even a whole number like `5.0`. `min: 1.1, max: 1.9` holds no integer, and a float beyond 2^53 cannot be compared exactly. Write the bound as an int.
-- A parameter a controller argument reads (query, body, input or variadic) listed in [`#[Cache(ignoreParams:)]`](../features/caching.md), constrained or not. The cache answers before the argument is resolved, so every value would get the first cached response, and an invalid value the cached `200`.
+- A parameter a controller argument reads (query, body, input or variadic) listed in [`#[Cache(ignoreParams:)]`](caching.md), constrained or not. The cache answers before the argument is resolved, so every value would get the first cached response, and an invalid value the cached `200`.
 - A PHP default outside the bounds on a path or host placeholder, such as `/list/{limit}` with `#[Param(max: 100)] int $limit = 500`. The router fills a left-out segment with the default, which would then answer `400`. The same applies to a `#[Route(defaults:)]` entry for that placeholder, on the method or the class.

@@ -5,29 +5,29 @@
 public function show(int $id): ResponseInterface { /* … */ }
 ```
 
-[`#[Route]`](../../Classes/Attribute/Route.php) on a public method of a [route controller](README.md) is what makes an endpoint exist — see [Defining routes](README.md) for the three things a controller needs. The attribute is **repeatable**, so one method can answer several paths, and it may additionally sit on the class as a [shared prefix](#class-level-prefix-route-groups).
+[`#[Route]`](../../Classes/Attribute/Route.php) on a public method of a [route controller](../usage.md) is what makes an endpoint exist — see [Defining routes](../usage.md) for the three things a controller needs. The attribute is **repeatable**, so one method can answer several paths, and it may additionally sit on the class as a [shared prefix](#class-level-prefix-route-groups).
 
 | Parameter      | Type                    | Default   | Description                                                              |
 |----------------|-------------------------|-----------|--------------------------------------------------------------------------|
-| `path`         | `string`                | –         | Full request path, relative to the site base (e.g. `/api/...`). Placeholders use the plain `{name}` form — see [Inline placeholder syntax](#inline-placeholder-syntax). A trailing slash is tolerated in either direction unless that is switched off — see [Trailing slashes](../operating/configuration.md#trailing-slashes). |
+| `path`         | `string`                | –         | Full request path, relative to the site base (e.g. `/api/...`). Placeholders use the plain `{name}` form — see [Inline placeholder syntax](#inline-placeholder-syntax). A trailing slash is tolerated in either direction unless that is switched off — see [Trailing slashes](../configuration.md#trailing-slashes). |
 | `methods`      | `list<string>`          | `['GET']` | Allowed HTTP methods.                                                    |
 | `name`         | `?string`               | `null`    | Route name; auto-derived from service id + method when omitted.          |
 | `env`          | `?string`               | `null`    | Bind the route to a top-level application context (e.g. `Development`).  |
 | `requirements` | `array<string, string>` | `[]`      | Constraints by parameter name → regex (`''` = presence only). See [Requirements](#requirements). |
 | `priority`     | `int`                   | `0`       | Match priority; higher is matched first when paths overlap. See [Priority](#priority).   |
 | `defaults`     | `array<string, mixed>`  | `[]`      | Default values for path placeholders; a trailing placeholder with a default becomes optional. See [Defaults](#defaults-optional-placeholders). |
-| `schemes`      | `list<string>`          | `[]`      | Allowed URI schemes (e.g. `['https']`); empty = any scheme. A request on another scheme is redirected to the first one declared. See [Schemes](host-and-scope.md#schemes). |
-| `host`         | `?string`               | `null`    | Restrict the route to a specific hostname (e.g. `'api.example.com'`); null = any host. See [Host](host-and-scope.md#host). |
+| `schemes`      | `list<string>`          | `[]`      | Allowed URI schemes (e.g. `['https']`); empty = any scheme. A request on another scheme is redirected to the first one declared. See [Schemes](../usage/host-and-scope.md#schemes). |
+| `host`         | `?string`               | `null`    | Restrict the route to a specific hostname (e.g. `'api.example.com'`); null = any host. See [Host](../usage/host-and-scope.md#host). |
 | `description`  | `?string`               | `null`    | Human-readable summary of what the endpoint does; surfaced in `routing:debug` and the OpenAPI export. See [Description](#description). |
-| `caseInsensitive` | `?bool`              | `null`    | Match the path's and host's literal segments regardless of case. See [Case-insensitive paths](path-tolerance.md#case-insensitive-paths). |
-| `exclusive`    | `?bool`                 | `null`    | Claim the class's own route prefix exclusively: an unmatched path under it becomes a 404 instead of falling through to a page. Class-level only — a method-level value is a build-time error. See [Exclusive class-level claim](route-groups.md#exclusive-class-level-claim). |
-| `canonical`    | `?bool`                 | `null`    | Redirect a request that only matched a tolerated variant of this path (trailing slash, or case) to the declared path with a `308`. See [Redirecting instead of tolerating](path-tolerance.md#redirecting-instead-of-tolerating). |
-| `sites`        | `?list<string>`         | `null`    | Site identifiers this route is reachable from; out of scope answers like an unmatched path. See [Site- and language-bound routes](host-and-scope.md#site--and-language-bound-routes). |
-| `languages`    | `?list<int>`            | `null`    | Language ids this route is reachable in; out of scope answers like an unmatched path. See [Site- and language-bound routes](host-and-scope.md#site--and-language-bound-routes). |
-| `legacyPaths`  | `list<string>`          | `[]`      | Old paths (e.g. from before a rename) that still reach this same route. See [Legacy paths for renamed routes](route-lifecycle.md#legacy-paths-for-renamed-routes). |
-| `legacyAlias`  | `bool`                  | `false`   | When true, every path in `legacyPaths` answers directly instead of redirecting. See [Legacy paths for renamed routes](route-lifecycle.md#legacy-paths-for-renamed-routes). |
+| `caseInsensitive` | `?bool`              | `null`    | Match the path's and host's literal segments regardless of case. See [Case-insensitive paths](../usage/path-tolerance.md#case-insensitive-paths). |
+| `exclusive`    | `?bool`                 | `null`    | Claim the class's own route prefix exclusively: an unmatched path under it becomes a 404 instead of falling through to a page. Class-level only — a method-level value is a build-time error. See [Exclusive class-level claim](../usage/route-groups.md#exclusive-class-level-claim). |
+| `canonical`    | `?bool`                 | `null`    | Redirect a request that only matched a tolerated variant of this path (trailing slash, or case) to the declared path with a `308`. See [Redirecting instead of tolerating](../usage/path-tolerance.md#redirecting-instead-of-tolerating). |
+| `sites`        | `?list<string>`         | `null`    | Site identifiers this route is reachable from; out of scope answers like an unmatched path. See [Site- and language-bound routes](../usage/host-and-scope.md#site--and-language-bound-routes). |
+| `languages`    | `?list<int>`            | `null`    | Language ids this route is reachable in; out of scope answers like an unmatched path. See [Site- and language-bound routes](../usage/host-and-scope.md#site--and-language-bound-routes). |
+| `legacyPaths`  | `list<string>`          | `[]`      | Old paths (e.g. from before a rename) that still reach this same route. See [Legacy paths for renamed routes](../usage/route-lifecycle.md#legacy-paths-for-renamed-routes). |
+| `legacyAlias`  | `bool`                  | `false`   | When true, every path in `legacyPaths` answers directly instead of redirecting. See [Legacy paths for renamed routes](../usage/route-lifecycle.md#legacy-paths-for-renamed-routes). |
 
-Parameters that need more than a table row are explained below or on their own page: [Hosts, schemes, sites and languages](host-and-scope.md), [Case-insensitive paths and canonical redirects](path-tolerance.md), [Renaming and deprecating a route](route-lifecycle.md). Returning an error from a controller is [Error responses](error-responses.md). Also not on this page: how the controller method's signature is fed from the request — type coercion, enums, entity binding, variadics and `#[Param]` — which is [Typed controller arguments](arguments.md).
+Parameters that need more than a table row are explained below or on their own page: [Hosts, schemes, sites and languages](../usage/host-and-scope.md), [Case-insensitive paths and canonical redirects](../usage/path-tolerance.md), [Renaming and deprecating a route](../usage/route-lifecycle.md). Returning an error from a controller is [Error responses](../usage/error-responses.md). Also not on this page: how the controller method's signature is fed from the request — type coercion, enums, entity binding, variadics and `#[Param]` — which is [Typed controller arguments](../usage/arguments.md).
 
 - [Requirements](#requirements)
   - [Named requirement patterns](#named-requirement-patterns)
@@ -45,7 +45,7 @@ Parameters that need more than a table row are explained below or on their own p
 - **Path placeholders** (a name that appears as `{name}` in the path) are enforced by the **matcher**: a violating path is treated as no match → **404**.
 - **Any other name** is a required **query or POST-body** parameter, validated at **dispatch**: missing or format-violating → **400**, before your controller runs. (`''` means presence only.) When both the query and the body carry the name, each value must match.
 
-A constraint can equivalently be written on the parameter itself with [`#[Param(requirement:)]`](arguments.md#declaring-the-constraint-at-the-parameter) — which additionally allows an *optional but constrained* parameter.
+A constraint can equivalently be written on the parameter itself with [`#[Param(requirement:)]`](../usage/arguments.md#declaring-the-constraint-at-the-parameter) — which additionally allows an *optional but constrained* parameter.
 
 ```php
 #[Route(
@@ -97,9 +97,9 @@ Symfony's inline placeholder forms are deliberately **not** supported and are re
 | `{id<\d+>}`   | Inline requirement                                                    | `requirements: ['id' => '\d+']`                                                            |
 | `{page?1}`    | Inline default                                                        | `defaults: ['page' => 1]`                                                                 |
 | `{!page}`     | "Important" parameter, always kept in generated URLs                  | No equivalent — drop the `!`                                                                |
-| `{user:id}`   | Inline entity mapping                                                 | Type-hint the entity on the parameter, see [Typed controller arguments](arguments.md)     |
+| `{user:id}`   | Inline entity mapping                                                 | Type-hint the entity on the parameter, see [Typed controller arguments](../usage/arguments.md)     |
 
-They compile and match, but argument binding only recognises the plain `{name}` form, so the controller argument would silently be read from the query or body instead of the path. Rather than parse the same information a second time, a path containing one raises a `LogicException` naming the route and the offending fragment. Every entry in [`legacyPaths`](route-lifecycle.md#legacy-paths-for-renamed-routes) is checked the same way, since a legacy path becomes a route of its own and binds its arguments through the same resolver. For a container compiled before this guard existed, [`routing:lint`](../operating/commands.md#routinglint) reports the same thing as `unsupported-placeholder-syntax` without a rebuild.
+They compile and match, but argument binding only recognises the plain `{name}` form, so the controller argument would silently be read from the query or body instead of the path. Rather than parse the same information a second time, a path containing one raises a `LogicException` naming the route and the offending fragment. Every entry in [`legacyPaths`](../usage/route-lifecycle.md#legacy-paths-for-renamed-routes) is checked the same way, since a legacy path becomes a route of its own and binds its arguments through the same resolver. For a container compiled before this guard existed, [`routing:lint`](commands.md#routinglint) reports the same thing as `unsupported-placeholder-syntax` without a rebuild.
 
 ## Priority
 
@@ -131,7 +131,7 @@ Keys starting with `_` are reserved for internal metadata and are rejected at bu
 
 A default for a name that is no path or host placeholder only becomes a request attribute. It does not exempt a query or body input of the same name from its requirement: a present value is still checked, and only an absent one is accepted.
 
-Instead of repeating the placeholder name in `defaults`, a [`#[Param]`](arguments.md#declaring-the-constraint-at-the-parameter) on the parameter contributes its PHP default — `public function blog(#[Param] int $page = 1)` makes the trailing `{page}` optional without a `defaults` entry.
+Instead of repeating the placeholder name in `defaults`, a [`#[Param]`](../usage/arguments.md#declaring-the-constraint-at-the-parameter) on the parameter contributes its PHP default — `public function blog(#[Param] int $page = 1)` makes the trailing `{page}` optional without a `defaults` entry.
 
 ## Description
 
@@ -142,7 +142,7 @@ A human-readable summary of what the endpoint does — not derived from PHPDoc, 
 public function show(int $id): ResponseInterface { /* … */ }
 ```
 
-It shows up in `routing:debug` (truncated in the table, full in `--json` and the detail view) and in the OpenAPI export (see [OpenAPI](../operating/openapi.md)): a description with more than one sentence has its first sentence split off as the operation `summary`, the full text stays the `description`.
+It shows up in `routing:debug` (truncated in the table, full in `--json` and the detail view) and in the OpenAPI export (see [OpenAPI](../usage/openapi.md)): a description with more than one sentence has its first sentence split off as the operation `summary`, the full text stays the `description`.
 
 ## Matched route name
 
@@ -152,8 +152,8 @@ A controller that takes the request can read the name of the route that matched,
 $request->getAttribute('routing.route'); // 'blog'
 ```
 
-The value is always a string and is the route's real name, also when the request came in through one of its `legacyPaths`. It is set for HTTP requests and for [programmatic invocation](../background/extending.md) alike. The key `routing.route` is part of the public API and falls under the [BC promise](../background/extending.md#bc-promise).
+The value is always a string and is the route's real name, also when the request came in through one of its `legacyPaths`. It is set for HTTP requests and for [programmatic invocation](../extending.md) alike. The key `routing.route` is part of the public API and falls under the [BC promise](../extending.md#bc-promise).
 
 ## Class-level prefix (route groups)
 
-The attribute may also sit on the **controller class**, where its `path` and `name` prefix every method route and most other parameters supply a default. That has its own page: [Route groups](route-groups.md).
+The attribute may also sit on the **controller class**, where its `path` and `name` prefix every method route and most other parameters supply a default. That has its own page: [Route groups](../usage/route-groups.md).

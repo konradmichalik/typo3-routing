@@ -1,6 +1,6 @@
 # Case-insensitive paths and canonical redirects
 
-A route matches its declared path exactly, apart from the trailing slash, which is tolerated by default (see [Trailing slashes](../operating/configuration.md#trailing-slashes)). `caseInsensitive` widens that tolerance to letter case, and `canonical` turns any tolerated variant into a `308` redirect to the declared path.
+A route matches its declared path exactly, apart from the trailing slash, which is tolerated by default (see [Trailing slashes](../configuration.md#trailing-slashes)). `caseInsensitive` widens that tolerance to letter case, and `canonical` turns any tolerated variant into a `308` redirect to the declared path.
 
 - [Case-insensitive paths](#case-insensitive-paths)
 - [Redirecting instead of tolerating](#redirecting-instead-of-tolerating)
@@ -23,8 +23,8 @@ public function show(string $slug): ResponseInterface { /* … */ }
 Three things this deliberately does **not** do:
 
 - **Placeholder values are never folded.** The tolerance covers the path's literal segments only, so `{slug}` reaches the controller exactly as it was sent. Lower-casing the whole path would silently corrupt identifiers.
-- **`requirements` stay case-sensitive.** `['slug' => '[a-z-]+']` still rejects `Intro-To-Php`, opted in or not. The tolerance is about finding the route, never about relaxing its constraints. Since the client just sees a `404`, [`routing:match`](../operating/commands.md#routingmatch) reports this case separately instead of claiming no route matched.
-- **No redirect is issued by default.** Both forms answer directly, exactly as with [trailing slashes](../operating/configuration.md#trailing-slashes). Add `#[Route(canonical: true)]` to redirect a differently-cased request to the declared path instead, see [Redirecting instead of tolerating](#redirecting-instead-of-tolerating).
+- **`requirements` stay case-sensitive.** `['slug' => '[a-z-]+']` still rejects `Intro-To-Php`, opted in or not. The tolerance is about finding the route, never about relaxing its constraints. Since the client just sees a `404`, [`routing:match`](../reference/commands.md#routingmatch) reports this case separately instead of claiming no route matched.
+- **No redirect is issued by default.** Both forms answer directly, exactly as with [trailing slashes](../configuration.md#trailing-slashes). Add `#[Route(canonical: true)]` to redirect a differently-cased request to the declared path instead, see [Redirecting instead of tolerating](#redirecting-instead-of-tolerating).
 
 Generated URLs (`{routing:uri(...)}`, `RouteUrlGenerator`) always use the declared casing.
 

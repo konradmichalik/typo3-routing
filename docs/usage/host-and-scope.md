@@ -1,6 +1,6 @@
 # Hosts, schemes, sites and languages
 
-Four [`#[Route]`](route-attribute.md) parameters narrow where a route answers: `schemes` and `host` filter the request URI, `sites` and `languages` the TYPO3 site and language the request resolved to. Out of scope means `404`, except for a scheme mismatch, which redirects.
+Four [`#[Route]`](../reference/route-attribute.md) parameters narrow where a route answers: `schemes` and `host` filter the request URI, `sites` and `languages` the TYPO3 site and language the request resolved to. Out of scope means `404`, except for a scheme mismatch, which redirects.
 
 - [Schemes](#schemes)
 - [Host](#host)
@@ -46,7 +46,7 @@ public function status(): ResponseInterface { /* … */ }
 
 A request from a different host gets the same `404 Not Found` as an unmatched path. `{routing:uri(route: 'api_status')}` generates a full absolute URL when the current request's host differs, for the same reason as `schemes` above.
 
-`host` is a **matching filter, not an authorization boundary** — use [`#[Authenticate]`](../features/authentication.md) for access control. It is matched against the request's URI host, the same source TYPO3's own `trustedHostsPattern` validates upstream of this middleware.
+`host` is a **matching filter, not an authorization boundary** — use [`#[Authenticate]`](authentication.md) for access control. It is matched against the request's URI host, the same source TYPO3's own `trustedHostsPattern` validates upstream of this middleware.
 
 ### Wildcards and multiple hosts
 
@@ -70,7 +70,7 @@ Not inherited from a class-level `#[Route]` — same rule as `methods`.
 
 ## Site- and language-bound routes
 
-`sites` and `languages` scope a route to a subset of the installation the same way `env` scopes it to an application context: out of scope means the route behaves as if it does not exist, checked at match time against the request's `site`/`language` attributes. It answers exactly like an unmatched path (`404` inside an [exclusive prefix](../operating/configuration.md#exclusive-path-prefixes), page rendering otherwise), whatever the method: it never causes a `405`, and a route sharing its path advertises only its own methods in `Allow` and in a CORS preflight.
+`sites` and `languages` scope a route to a subset of the installation the same way `env` scopes it to an application context: out of scope means the route behaves as if it does not exist, checked at match time against the request's `site`/`language` attributes. It answers exactly like an unmatched path (`404` inside an [exclusive prefix](../configuration.md#exclusive-path-prefixes), page rendering otherwise), whatever the method: it never causes a `405`, and a route sharing its path advertises only its own methods in `Allow` and in a CORS preflight.
 
 ```php
 #[Route(path: '/api/shop/orders', name: 'shop_orders', sites: ['shop-de', 'shop-at'])]

@@ -49,7 +49,7 @@ parameters:
 
 	ignoreErrors:
 		# These base controllers are deliberately overridden by concrete fixtures to test route
-		# inheritance (see docs/routes/route-groups.md), marking them final would break that override.
+		# inheritance (see docs/usage/route-groups.md), marking them final would break that override.
 		-
 			identifier: ergebnis.finalInAbstractClass
 			path: ../../Tests/Unit/Fixtures/*

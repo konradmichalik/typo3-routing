@@ -67,7 +67,7 @@ final class AccountController implements RouteControllerInterface
 A method's own `#[Authenticate]` attribute(s) always replace the class-level list entirely rather than combining with it — the same rule as `#[Cors]`. `routing:debug --unprotected` audits the *resolved* authenticator per route, so it reflects the class-level fallback without any extra configuration.
 
 > [!CAUTION]
-> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all** — the inherited routes become public. When sharing routes through a [base class](../routes/route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
+> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all** — the inherited routes become public. When sharing routes through a [base class](route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
 
 ## Built-in authenticators
 
@@ -94,7 +94,7 @@ Passes when a frontend user is logged in (`Context` `frontend.user` aspect). Opt
 Passes when a backend user is logged in (`Context` `backend.user` aspect) — useful for admin/diagnostic endpoints on the frontend.
 
 > [!NOTE]
-> `FrontendUserAuthenticator` / `BackendUserAuthenticator` only work when the dispatcher runs **after** the corresponding TYPO3 auth middleware. The default middleware placement already guarantees this (see [Middleware placement](../operating/configuration.md#middleware-placement)). A Bearer-only setup needs neither.
+> `FrontendUserAuthenticator` / `BackendUserAuthenticator` only work when the dispatcher runs **after** the corresponding TYPO3 auth middleware. The default middleware placement already guarantees this (see [Middleware placement](../configuration.md#middleware-placement)). A Bearer-only setup needs neither.
 
 ### Custom authenticators
 
@@ -134,7 +134,7 @@ public function update(ServerRequestInterface $request): ResponseInterface { /* 
 - Only enforced for `POST`/`PUT`/`PATCH`/`DELETE` (compared case-insensitively, like route matching); safe methods are not CSRF-relevant. On a route accepting any method (`methods: []`, allowed since `1.6.0`, earlier releases rejected it at build time), the token is required for exactly those methods; any other method, such as `PURGE`, passes without one, so the controller must not change state on it. Putting it on a route that lists none of them (e.g. **GET-only**) is a build-time error.
 - TYPO3 reads the token from the `__RequestToken` body field only for upper-case `POST`, `PUT` and `PATCH`. A `DELETE` or a lower-case method (`fetch()` leaves `patch` as written) has to send it in the `X-TYPO3-RequestToken` header, otherwise it is rejected.
 - It is **redundant for Bearer-protected** routes (harmless, but unnecessary).
-- [`routing:lint`](../operating/commands.md#routinglint) reports a `FrontendUserAuthenticator` or `BackendUserAuthenticator` route that accepts a state-changing method without it as `missing-request-token`.
+- [`routing:lint`](../reference/commands.md#routinglint) reports a `FrontendUserAuthenticator` or `BackendUserAuthenticator` route that accepts a state-changing method without it as `missing-request-token`.
 
 ### Issuing the token
 

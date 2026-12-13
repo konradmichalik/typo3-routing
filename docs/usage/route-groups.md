@@ -35,7 +35,7 @@ final class CourseController implements RouteControllerInterface
 
 ## How the values combine
 
-Not every [`#[Route]` parameter](route-attribute.md) inherits the same way, and the differences are deliberate rather than incidental:
+Not every [`#[Route]` parameter](../reference/route-attribute.md) inherits the same way, and the differences are deliberate rather than incidental:
 
 | Parameter      | Combination                                                                                   |
 |----------------|-----------------------------------------------------------------------------------------------|
@@ -54,7 +54,7 @@ The three in the middle are the ones worth remembering: `methods`, `schemes` and
 
 ## Exclusive class-level claim
 
-A controller class can claim its own prefix exclusively, without touching extension configuration: `#[Route(path: '/api/reports', exclusive: true)]` on the class claims `/api/reports` — a request whose path is nested under it and matches none of the class's own routes gets a JSON `404`, scoped to that one class instead of a global setting (see [Exclusive path prefixes](../operating/configuration.md#exclusive-path-prefixes) for the extension-configuration equivalent). The claim is bound to that path segment: a sibling path that merely starts with the same characters (e.g. `/api/reports-archive`) is unaffected, unlike a hand-written `exclusivePrefixes` entry, where the operator is responsible for a trailing `/` if that boundary matters. It only takes effect on the class-level `#[Route]`; setting it on a method route is a build-time error, and a class path with no static prefix beyond the root (e.g. one starting with a placeholder, or one that is empty or just `/`) is rejected at build time too, since it would otherwise claim every unmatched path site-wide.
+A controller class can claim its own prefix exclusively, without touching extension configuration: `#[Route(path: '/api/reports', exclusive: true)]` on the class claims `/api/reports` — a request whose path is nested under it and matches none of the class's own routes gets a JSON `404`, scoped to that one class instead of a global setting (see [Exclusive path prefixes](../configuration.md#exclusive-path-prefixes) for the extension-configuration equivalent). The claim is bound to that path segment: a sibling path that merely starts with the same characters (e.g. `/api/reports-archive`) is unaffected, unlike a hand-written `exclusivePrefixes` entry, where the operator is responsible for a trailing `/` if that boundary matters. It only takes effect on the class-level `#[Route]`; setting it on a method route is a build-time error, and a class path with no static prefix beyond the root (e.g. one starting with a placeholder, or one that is empty or just `/`) is rejected at build time too, since it would otherwise claim every unmatched path site-wide.
 
 > [!NOTE]
 > A class combining `exclusive: true` with [`caseInsensitive: true`](path-tolerance.md#case-insensitive-paths) claims only the path's declared casing today: `/api/reports/unknown` gets the JSON `404`, but `/API/REPORTS/unknown` falls through to page rendering instead. Known limitation, not yet implemented.
@@ -69,7 +69,7 @@ PHP does not carry method attributes onto an override, so overriding an inherite
 
 ## What else can sit on the class
 
-Of the [opt-in feature attributes](../features/README.md), [`#[Cors]`](../features/cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](../features/rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](../features/authentication.md#class-level-authenticate) are inheritable in the same way — a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design — a cache policy that silently extends to every method added later is not a safe default.
+Of the [opt-in feature attributes](../background/route-features.md), [`#[Cors]`](cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](authentication.md#class-level-authenticate) are inheritable in the same way — a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design — a cache policy that silently extends to every method added later is not a safe default.
 
 ## Sharing route definitions through a base class
 
@@ -107,12 +107,12 @@ Class attributes are not inherited. A `#[Route]` on the abstract parent is ignor
 
 The `name` prefix is what keeps two subclasses apart. Without it both inherit the same route name and the container build stops with `Duplicate attribute route name`. That is the good failure: loud, and at build time.
 
-The `path` prefix has no such safety net. If the base declares `#[Route(path: '')]` for a list route and a subclass forgets its class-level `#[Route]`, that route's path is `''`. Symfony's `Route::setPath()` silently normalizes an empty path to `/`, so the route does not merely open the [path gate](../operating/configuration.md#path-gate) for every frontend request, it answers the site's root path, ahead of TYPO3's own page rendering.
+The `path` prefix has no such safety net. If the base declares `#[Route(path: '')]` for a list route and a subclass forgets its class-level `#[Route]`, that route's path is `''`. Symfony's `Route::setPath()` silently normalizes an empty path to `/`, so the route does not merely open the [path gate](../configuration.md#path-gate) for every frontend request, it answers the site's root path, ahead of TYPO3's own page rendering.
 
 ### Declare the route methods `final`
 
 PHP does not carry method attributes onto an override. A subclass that overrides an inherited route method to adjust its behaviour **removes the route**: no attribute, no route, no warning.
 
-Repeating the `#[Route]` on the override restores the endpoint but not the parent's other attributes. An override that repeats `#[Route]` while omitting the parent's `#[Authenticate]` is a public endpoint with a green build. The [orphaned-modifier check](README.md) cannot catch it: it fires when a modifier sits on a method without a `#[Route]`, not when a `#[Route]` arrives without the modifier the parent method had.
+Repeating the `#[Route]` on the override restores the endpoint but not the parent's other attributes. An override that repeats `#[Route]` while omitting the parent's `#[Authenticate]` is a public endpoint with a green build. The [orphaned-modifier check](../usage.md) cannot catch it: it fires when a modifier sits on a method without a `#[Route]`, not when a `#[Route]` arrives without the modifier the parent method had.
 
 Marking the route methods `final` turns that mistake into a PHP fatal error instead of a silent change in behaviour. Variation belongs in `abstract protected` hooks, which carry no attributes and can be overridden freely.

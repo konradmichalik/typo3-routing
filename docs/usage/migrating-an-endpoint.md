@@ -90,7 +90,7 @@ A cache built by hand with `CacheManager` becomes an attribute. Tag invalidation
 public function index(): ResponseInterface { /* … */ }
 ```
 
-A token check inside the middleware becomes `#[Authenticate]`. Routes are public by default, so add it before you delete the old guard. Both are covered in [Caching](../features/caching.md) and [Authentication](../features/authentication.md).
+A token check inside the middleware becomes `#[Authenticate]`. Routes are public by default, so add it before you delete the old guard. Both are covered in [Caching](caching.md) and [Authentication](authentication.md).
 
 ## From an `eID` script
 
@@ -164,8 +164,8 @@ Remove the `PAGE` object. The dispatcher runs after `typo3/cms-frontend/site` an
 
 | Check | Why |
 |-------|-----|
-| The new route appears in [`routing:debug`](../operating/commands.md#routingdebug) | Confirms discovery. A missing route is usually a missing `RouteControllerInterface`. |
+| The new route appears in [`routing:debug`](../reference/commands.md#routingdebug) | Confirms discovery. A missing route is usually a missing `RouteControllerInterface`. |
 | Every old caller uses the new URL | `legacyPaths` helps only for renamed paths, see [Renaming and deprecating a route](route-lifecycle.md). |
 | Protected endpoints carry `#[Authenticate]` | A route is public until it says otherwise. |
-| Mistyped paths under the API prefix answer a JSON `404` | Optional, set `exclusivePrefixes` in [Configuration](../operating/configuration.md#exclusive-path-prefixes). |
+| Mistyped paths under the API prefix answer a JSON `404` | Optional, set `exclusivePrefixes` in [Configuration](../configuration.md#exclusive-path-prefixes). |
 | The old middleware, `eID_include` line or `PAGE` object is deleted | Otherwise two handlers answer the same URL. |

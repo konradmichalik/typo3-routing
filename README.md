@@ -22,11 +22,11 @@ The goal is a familiar, Symfony-Routing-like developer experience: declare a fro
 
 ## ✨ Features
 
-- [**Attribute routing**](docs/routes/route-attribute.md): declare an endpoint with `#[Route]` on a controller method, grouped by a class-level prefix if needed
-- [**Typed arguments**](docs/routes/arguments.md): methods receive type-cast path, query and body values, with optional value constraints
-- [**URL generation**](docs/routes/url-generation.md): a Fluid ViewHelper and a PHP generator, so a path lives in one place
-- [**Opt-in route features**](docs/features/README.md): caching, rate limiting, authentication with CSRF protection, and CORS, each as its own attribute
-- [**Tooling**](docs/operating/commands.md): `routing:debug` lists and audits every route, `routing:openapi` exports an OpenAPI 3.1 document
+- [**Attribute routing**](docs/reference/route-attribute.md): declare an endpoint with `#[Route]` on a controller method, grouped by a class-level prefix if needed
+- [**Typed arguments**](docs/usage/arguments.md): methods receive type-cast path, query and body values, with optional value constraints
+- [**URL generation**](docs/usage/url-generation.md): a Fluid ViewHelper and a PHP generator, so a path lives in one place
+- [**Opt-in route features**](docs/background/route-features.md): caching, rate limiting, authentication with CSRF protection, and CORS, each as its own attribute
+- [**Tooling**](docs/reference/commands.md): `routing:debug` lists and audits every route, `routing:openapi` exports an OpenAPI 3.1 document
 
 ## 🔥 Installation
 
@@ -88,7 +88,7 @@ public function show(int $id, int $page = 1): ResponseInterface
 }
 ```
 
-See [The `#[Route]` attribute](docs/routes/route-attribute.md) for the full reference and [Typed controller arguments](docs/routes/arguments.md) for how the signature is fed.
+See [The `#[Route]` attribute](docs/reference/route-attribute.md) for the full reference and [Typed controller arguments](docs/usage/arguments.md) for how the signature is fed.
 
 ## 📚 Documentation
 
@@ -96,10 +96,10 @@ Full documentation lives in [`docs/`](docs/README.md), grouped into four parts. 
 
 | Part | What's inside |
 |------|---------------|
-| [Defining routes](docs/routes/README.md) | The `#[Route]` attribute, route groups, typed controller arguments, and URL generation — the only part you need to ship an endpoint |
-| [Route features](docs/features/README.md) | The opt-in attributes: `#[Authenticate]`, `#[Cache]`, `#[RateLimit]`, `#[Cors]`, and how they interact |
-| [Operating it](docs/operating/README.md) | Every extension setting, the `routing:debug`, `routing:match` and `routing:lint` commands, and the OpenAPI export |
-| [Background](docs/background/README.md) | How it compares to the alternatives, how it works underneath, measured performance, and the `@api` surface for tooling |
+| [Defining routes](docs/usage.md) | The `#[Route]` attribute, route groups, typed controller arguments, and URL generation — the only part you need to ship an endpoint |
+| [Route features](docs/background/route-features.md) | The opt-in attributes: `#[Authenticate]`, `#[Cache]`, `#[RateLimit]`, `#[Cors]`, and how they interact |
+| [Operating it](docs/configuration.md) | Every extension setting, the `routing:debug`, `routing:match` and `routing:lint` commands, and the OpenAPI export |
+| [Background](docs/background.md) | How it compares to the alternatives, how it works underneath, measured performance, and the `@api` surface for tooling |
 | [Performance](docs/background/performance.md) | About 0.63 ms per matched request compared to a hand-written middleware, about 0.19 ms on an ordinary page request, and how to reproduce both |
 
 > [!TIP]

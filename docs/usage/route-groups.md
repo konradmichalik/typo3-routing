@@ -71,7 +71,7 @@ PHP does not carry method attributes onto an override, so overriding an inherite
 
 ## What else can sit on the class
 
-Of the [opt-in feature attributes](../background/route-features.md), [`#[Cors]`](cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](authentication.md#class-level-authenticate) are inheritable in the same way: a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design: a cache policy that silently extends to every method added later is not a safe default.
+Of the [opt-in feature attributes](../background/route-features.md), [`#[Cors]`](cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](authentication.md#class-level-authenticate), like [`#[DeprecatedRoute]`](route-lifecycle.md#deprecating-a-route), are inheritable in the same way: a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design: a cache policy that silently extends to every method added later is not a safe default.
 
 ## Sharing route definitions through a base class
 
@@ -115,6 +115,6 @@ The `path` prefix has no such safety net. If the base declares `#[Route(path: ''
 
 PHP does not carry method attributes onto an override. A subclass that overrides an inherited route method to adjust its behaviour **removes the route**: no attribute, no route, no warning.
 
-Repeating the `#[Route]` on the override restores the endpoint but not the parent's other attributes. An override that repeats `#[Route]` while omitting the parent's `#[Authenticate]` is a public endpoint with a green build. The [orphaned-modifier check](../usage.md) cannot catch it: it fires when a modifier sits on a method without a `#[Route]`, not when a `#[Route]` arrives without the modifier the parent method had.
+Repeating the `#[Route]` on the override restores the endpoint but not the parent's other attributes. An override that repeats `#[Route]` while omitting the parent's `#[Authenticate]` is a public endpoint with a green build. The [orphaned-modifier check](../usage.md#define-a-route) cannot catch it: it fires when a modifier sits on a method without a `#[Route]`, not when a `#[Route]` arrives without the modifier the parent method had.
 
 Marking the route methods `final` turns that mistake into a PHP fatal error instead of a silent change in behaviour. Variation belongs in `abstract protected` hooks, which carry no attributes and can be overridden freely.

@@ -20,7 +20,7 @@ With path parameters:
 {routing:uri(route: 'course_search_item', parameters: '{id: 5}')}
 ```
 
-Need several URLs in JavaScript at once? `routing:uris` renders a JSON map of the routes you name; the controlled, opt-in counterpart to the core's `TYPO3.settings.ajaxUrls` (you choose what to expose, nothing is injected globally):
+Need several URLs in JavaScript at once? `routing:uris` renders a JSON map of the routes you name, the controlled, opt-in counterpart to the core's `TYPO3.settings.ajaxUrls` (you choose what to expose, nothing is injected globally):
 
 ```html
 <script>

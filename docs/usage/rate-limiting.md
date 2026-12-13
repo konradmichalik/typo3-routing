@@ -51,7 +51,7 @@ A method's own `#[RateLimit]` always replaces the class-level one entirely rathe
 
 ### Throttling per user
 
-`keyBy: 'user'` throttles each **logged-in frontend user** independently instead of by IP; the right choice for authenticated endpoints, where an office behind one NAT IP would otherwise share a single quota, and a single user across several IPs could otherwise slip the limit.
+`keyBy: 'user'` throttles each **logged-in frontend user** independently instead of by IP. This is the right choice for authenticated endpoints, where an office behind one NAT IP would otherwise share a single quota, and a single user across several IPs could otherwise slip the limit.
 
 ```php
 #[Route(path: '/api/account/export', name: 'account_export')]

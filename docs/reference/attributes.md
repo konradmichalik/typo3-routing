@@ -6,7 +6,7 @@ Every attribute that sits next to a [`#[Route]`](route-attribute.md), with its p
 
 | Attribute | Target | Purpose |
 | --- | --- | --- |
-| [`#[Route]`](route-attribute.md) | Method, class, repeatable | Declares the endpoint |
+| [`#[Route]`](route-attribute.md) | Method (repeatable), class (once) | Declares the endpoint |
 | [`#[Param]`](#param) | Parameter | Overrides the source, name or constraints of one controller argument |
 | [`#[Authenticate]`](#authenticate) | Method, class, repeatable | Requires a credential checked by an authenticator |
 | [`#[RequireRequestToken]`](#requirerequesttoken) | Method | Verifies TYPO3's request token on state-changing calls |
@@ -99,7 +99,7 @@ Caches successful `GET` responses. Usage: [Caching](../usage/caching.md).
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `lifetime` | `int` | `86400` | Time to live in seconds |
-| `tags` | `list<string>` | `[]` | Static cache tags; a tag matching a table name is flushed when a record of that table changes. A tag outside the TYPO3 tag pattern fails the build |
+| `tags` | `list<string>` | `[]` | Cache tags: `{table}` is flushed when any record of that table changes, `{table}_{uid}` when that record does, and a `{name}` placeholder takes a path parameter's value. A tag outside the TYPO3 tag pattern fails the build |
 | `ignoreParams` | `list<string>` | `[]` | Query parameters excluded from the cache key |
 
 ```php
@@ -112,7 +112,7 @@ Flushes cache tags once a write route answered with a `2xx` or `3xx` status. Usa
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `tags` | `list<string>` | required | `#[Cache]` tags to flush |
+| `tags` | `list<string>` | required | `#[Cache]` tags to flush; placeholders resolve from the write route's path, and an empty list or an unbound placeholder fails the build |
 
 ```php
 #[InvalidatesCache(tags: ['tx_news_domain_model_news'])]

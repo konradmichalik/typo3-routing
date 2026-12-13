@@ -19,7 +19,7 @@ Configured under **Settings → Extension Configuration → typo3_routing**; a n
 The allowed **methods** for a preflight are derived automatically from the route(s) matching the path (plus `OPTIONS`). A route invisible in the current context (`env`, `sites`, `languages`) contributes none, and a path holding only such routes is answered like a missing path. An origin that is not on the allow-list (or a request without an `Origin` header) receives no CORS headers. Under an explicit origin list every response, allowed or not, still carries `Vary: Origin`, so a shared cache never serves the variant without `Access-Control-Allow-Origin` to an allowed origin. The `*` wildcard answers every origin alike and sends no `Vary`.
 
 > [!WARNING]
-> `cors.allowCredentials` only takes effect with an **explicit** origin list. Combined with the `*` wildcard it is ignored (a PHP warning is logged): reflecting arbitrary origins with `Access-Control-Allow-Credentials: true` would let **any** website read authenticated API responses; exactly what the CORS spec's wildcard/credentials prohibition exists to prevent.
+> `cors.allowCredentials` only takes effect with an **explicit** origin list. Combined with the `*` wildcard it is ignored (a PHP warning is logged): reflecting arbitrary origins with `Access-Control-Allow-Credentials: true` would let **any** website read authenticated API responses, which is exactly what the CORS spec's wildcard/credentials prohibition exists to prevent.
 
 ## Per-route overrides with `#[Cors]`
 

@@ -100,7 +100,7 @@ See [The `#[Route]` attribute](docs/reference/route-attribute.md) for the full r
 | Chapter | What's inside |
 |---------|---------------|
 | [Usage](docs/usage.md) | Declaring routes, typed arguments, URL generation, authentication, caching, rate limiting, CORS and the OpenAPI export |
-| [Configuration](docs/configuration.md) | Every extension setting: path gate, trailing slashes, exclusive prefixes, environment-bound routes, middleware placement |
+| [Configuration](docs/configuration.md) | Every extension setting, plus the derived path gate, environment-bound routes and middleware placement |
 | [Reference](docs/reference.md) | `#[Route]` and every other attribute with its parameters, and the four console commands |
 | [Extending](docs/extending.md) | Reading compiled routes through `RouteRegistry`, invoking a route without HTTP, the JSON Schema per argument, and the BC promise |
 | [Background](docs/background.md) | How it compares, how it works, where route features take effect, and measured performance |

@@ -33,7 +33,7 @@ This is not opt-in and not tied to `canonical`: declaring `schemes` states which
 
 A redirect does not retroactively protect the request that triggered it: it already travelled in the clear, headers and body included, so treat any credentials it carried as compromised. The `404` protected them no better; only [HSTS](https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security) keeps a client from sending them over `http` in the first place.
 
-`{routing:uri(route: 'payment_charge')}` generates a full absolute URL (`https://…`) instead of a site-relative path when the current request's scheme differs, since a relative path cannot target a different scheme; the same URL the redirect points at.
+`{routing:uri(route: 'payment_charge')}` generates a full absolute URL (`https://…`) instead of a site-relative path when the current request's scheme differs, since a relative path cannot target a different scheme. It is the same URL the redirect points at.
 
 Not inherited from a class-level `#[Route]`: same rule as `methods`.
 

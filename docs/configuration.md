@@ -16,6 +16,7 @@ All of them live under **Settings → Extension Configuration → typo3_routing*
 | `cors.maxAge` | `3600` | [CORS](usage/cors.md#global-configuration) |
 | `swaggerUi` | `0` | [OpenAPI export](usage/openapi.md#swagger-ui-development-only) |
 
+- [Before going live](#before-going-live)
 - [Path gate](#path-gate)
 - [Trailing slashes](#trailing-slashes)
 - [Exclusive path prefixes](#exclusive-path-prefixes)
@@ -52,7 +53,7 @@ The tolerance costs nothing in the normal case: the extra match attempt only run
 
 Two things stay untouched by it:
 
-- **The declared form stays canonical.** Generated URLs ([`{routing:uri()}`, `RouteUrlGenerator`](usage/url-generation.md)) keep exactly the form you wrote, and so do the route exports that report it; [`routing:debug`](reference/commands.md#routingdebug) and the [OpenAPI document](usage/openapi.md).
+- **The declared form stays canonical.** Generated URLs ([`{routing:uri()}`, `RouteUrlGenerator`](usage/url-generation.md)) keep exactly the form you wrote, and so do the route exports that report it: [`routing:debug`](reference/commands.md#routingdebug) and the [OpenAPI document](usage/openapi.md).
 - **`405` beats the retry.** A path that matches a route under the active `trailingSlash` policy but uses the wrong HTTP method answers `405` with its `Allow` header (listing only routes visible in the current context, see [Environment-bound routes](#environment-bound-routes)). With `trailingSlash: 0`, the opposite-slash form is not a path match at all and stays a plain `404`, not a `405`.
 
 Case is a separate matter and has no global switch: a route opts into it individually with `#[Route(caseInsensitive: true)]`, see [Case-insensitive paths](usage/path-tolerance.md#case-insensitive-paths).

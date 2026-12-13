@@ -52,7 +52,7 @@ final class ProductController extends ResourceController { /* … */ }
 
 The route methods are `final` on purpose: overriding one instead of the `abstract protected` hooks would silently drop it, exactly as described for the base-class pattern in general.
 
-[`#[Param]`](arguments.md#overriding-the-source-with-param) resolves `page` and `q` with their `requirement` hoisted into the route, so a malformed `page` is a **400** before `query()` ever runs. The detail route's `#[uid]` requirement gives the same guarantee for the identifier, and typing `findOne()`'s parameter (or the method itself) against an Extbase `DomainObjectInterface` would additionally resolve the record for you: see [Entity resolution](arguments.md#entity-resolution): though a hand-written `findOne()` is usually the better fit here, since it is the one place field exposure and `pid` scoping (below) need to happen anyway.
+[`#[Param]`](arguments.md#overriding-the-source-with-param) resolves `page` and `q` with their `requirement` hoisted into the route, so a malformed `page` is a **400** before `query()` ever runs. The detail route's `#[uid]` requirement gives the same guarantee for the identifier, and typing `findOne()`'s parameter (or the method itself) against an Extbase `DomainObjectInterface` would additionally resolve the record for you (see [Entity resolution](arguments.md#entity-resolution)), though a hand-written `findOne()` is usually the better fit here, since it is the one place field exposure and `pid` scoping (below) need to happen anyway.
 
 ## What the consumer owns
 

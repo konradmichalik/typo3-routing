@@ -7,7 +7,7 @@
 public function show(int $id): ResponseInterface { /* … */ }
 ```
 
-[`#[Route]`](../../Classes/Attribute/Route.php) on a public method of a [route controller](../usage.md) is what makes an endpoint exist: see [Defining routes](../usage.md) for the three things a controller needs. The attribute is **repeatable**, so one method can answer several paths, and it may additionally sit on the class as a [shared prefix](#class-level-prefix-route-groups).
+[`#[Route]`](../../Classes/Attribute/Route.php) on a public method of a [route controller](../usage.md) is what makes an endpoint exist: see [Define a route](../usage.md#define-a-route) for the three things a controller needs. The attribute is **repeatable**, so one method can answer several paths, and it may additionally sit on the class as a [shared prefix](#class-level-prefix-route-groups).
 
 | Parameter      | Type                    | Default   | Description                                                              |
 |----------------|-------------------------|-----------|--------------------------------------------------------------------------|
@@ -27,9 +27,11 @@ public function show(int $id): ResponseInterface { /* … */ }
 | `sites`        | `?list<string>`         | `null`    | Site identifiers this route is reachable from; out of scope answers like an unmatched path. See [Site- and language-bound routes](../usage/host-and-scope.md#site--and-language-bound-routes). |
 | `languages`    | `?list<int>`            | `null`    | Language ids this route is reachable in; out of scope answers like an unmatched path. See [Site- and language-bound routes](../usage/host-and-scope.md#site--and-language-bound-routes). |
 | `legacyPaths`  | `list<string>`          | `[]`      | Old paths (e.g. from before a rename) that still reach this same route. See [Legacy paths for renamed routes](../usage/route-lifecycle.md#legacy-paths-for-renamed-routes). |
+| `tags`         | `?list<string>`         | `null`    | OpenAPI operation tags, grouping endpoints in Swagger UI and client generators; empty falls back to the controller's service id. At class level: default for methods without their own. |
+| `aliases`      | `list<string>`          | `[]`      | Alternate names this route also resolves under for URL generation; never matches a request path and never appears in `routing:debug` or the OpenAPI export as a route of its own. A collision with another route name or alias fails the build. At class level: prefixed the same way `name` is. |
 | `legacyAlias`  | `bool`                  | `false`   | When true, every path in `legacyPaths` answers directly instead of redirecting. See [Legacy paths for renamed routes](../usage/route-lifecycle.md#legacy-paths-for-renamed-routes). |
 
-Parameters that need more than a table row are explained below or on their own page: [Hosts, schemes, sites and languages](../usage/host-and-scope.md), [Case-insensitive paths and canonical redirects](../usage/path-tolerance.md), [Renaming and deprecating a route](../usage/route-lifecycle.md). Returning an error from a controller is [Error responses](../usage/error-responses.md). Also not on this page: how the controller method's signature is fed from the request (type coercion, enums, entity binding, variadics and `#[Param]`) which is [Typed controller arguments](../usage/arguments.md).
+Parameters that need more than a table row are explained below or on their own page: [Hosts, schemes, sites and languages](../usage/host-and-scope.md), [Case-insensitive paths and canonical redirects](../usage/path-tolerance.md), [Renaming and deprecating a route](../usage/route-lifecycle.md). Returning an error from a controller is [Error responses](../usage/error-responses.md). Also not on this page: how the controller method's signature is fed from the request (type coercion, enums, entity binding, variadics and `#[Param]`), which is [Typed controller arguments](../usage/arguments.md).
 
 - [Requirements](#requirements)
   - [Named requirement patterns](#named-requirement-patterns)
@@ -137,7 +139,7 @@ Instead of repeating the placeholder name in `defaults`, a [`#[Param]`](../usage
 
 ## Description
 
-A human-readable summary of what the endpoint does: not derived from PHPDoc, deliberately: an explicit attribute parameter is the honest contract, whereas parsing docblocks at compile time would tie route metadata to comment formatting.
+A human-readable summary of what the endpoint does. It is deliberately not derived from PHPDoc: an explicit attribute parameter is the honest contract, whereas parsing docblocks at compile time would tie route metadata to comment formatting.
 
 ```php
 #[Route(path: '/api/courses/{id}', name: 'course_show', description: 'Fetch a single course by its numeric ID, including schedule and availability.')]

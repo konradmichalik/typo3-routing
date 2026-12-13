@@ -212,7 +212,7 @@ vendor/bin/typo3 routing:openapi --pretty > openapi.json
 | ------------------- | ----------------------------------------------------------------- |
 | `--title=…`         | API title (default `TYPO3 Routing API`)                           |
 | `--api-version=…`   | API version (default `1.0.0`)                                     |
-| `--server=…`        | Server base URL; omitted by default, which per the OpenAPI spec means `/`, which is correct because route paths are exported in full |
+| `--server=…`        | Server base URL; omitted by default, which per the OpenAPI spec means `/`. That is correct because route paths are exported in full |
 | `--pretty`          | Pretty-print the JSON                                             |
 
 <details>

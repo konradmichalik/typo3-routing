@@ -43,6 +43,6 @@ final readonly class PlaceholderSyntaxGuard
             return;
         }
 
-        throw new LogicException(sprintf('Route "%s" (%s::%s()) uses unsupported placeholder syntax in path "%s": "%s". Only the plain "{name}" form binds a controller argument; the inline forms match but would read the argument from the query/body instead of the path. Write the plain "{name}" form and declare the rest explicitly; the replacement for each inline form is listed under "Inline placeholder syntax" in docs/reference/route-attribute.md.', $name, $serviceId, $method->getName(), $path, implode('", "', $offenders)), 1750000039);
+        throw new LogicException(sprintf('Route "%s" (%s::%s()) uses unsupported placeholder syntax in path "%s": "%s". Only the plain "{name}" form binds a controller argument; the inline forms match but would read the argument from the query/body instead of the path. Write the plain "{name}" form and declare the rest explicitly; the replacement for each inline form is listed under "Inline placeholder syntax" at https://github.com/konradmichalik/typo3-routing/blob/main/docs/reference/route-attribute.md#inline-placeholder-syntax.', $name, $serviceId, $method->getName(), $path, implode('", "', $offenders)), 1750000039);
     }
 }

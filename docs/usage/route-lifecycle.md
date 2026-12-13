@@ -34,7 +34,7 @@ Legacy paths do not inherit the owning route's [`caseInsensitive`](path-toleranc
 
 ## Deprecating a route
 
-`#[DeprecatedRoute]` is a separate, non-repeatable attribute (not a `#[Route]` parameter) so it stays optional and out of the way for routes that never need it:
+`#[DeprecatedRoute]` is a separate, non-repeatable attribute (not a `#[Route]` parameter), so it stays optional and out of the way for routes that never need it:
 
 ```php
 #[Route(path: '/api/v1/courses', name: 'courses_v1')]

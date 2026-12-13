@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Migrating an existing endpoint
+
 # Migrating an existing endpoint
 
 Most projects already answer API requests through a PSR-15 middleware, an `eID` script or a `typeNum` page. This guide moves each of them to a `#[Route]`, using a course search that returns JSON as the example.
@@ -20,7 +22,8 @@ Most projects already answer API requests through a PSR-15 middleware, an `eID` 
 
 ## From a PSR-15 middleware
 
-### Before
+<details>
+<summary>Before: the PSR-15 middleware</summary>
 
 ```php
 final class CourseCountMiddleware implements MiddlewareInterface
@@ -55,6 +58,8 @@ return [
     ],
 ];
 ```
+
+</details>
 
 The path lives in PHP and again in the JavaScript that calls it. Path matching, the query cast and the pass-through for other requests are written by hand in every middleware.
 
@@ -94,7 +99,8 @@ A token check inside the middleware becomes `#[Authenticate]`. Routes are public
 
 ## From an `eID` script
 
-### Before
+<details>
+<summary>Before: the eID script</summary>
 
 ```php
 // ext_localconf.php
@@ -112,6 +118,8 @@ final class CourseSuggestHandler
     }
 }
 ```
+
+</details>
 
 Called as `/?eID=course_suggest&term=yoga`. Dependencies come from `makeInstance()` and input handling is manual.
 
@@ -131,7 +139,8 @@ Remove the `eID_include` line. The new URL is `/api/course-suggest?term=yoga`.
 
 ## From a `typeNum` page
 
-### Before
+<details>
+<summary>Before: the typeNum page</summary>
 
 ```typoscript
 routing_json = PAGE
@@ -145,6 +154,8 @@ routing_json {
     10.userFunc = Vendor\Site\Controller\CourseController->listAction
 }
 ```
+
+</details>
 
 Called as `/?type=1700`. The output rides on a page, TypoScript and the rendering chain.
 

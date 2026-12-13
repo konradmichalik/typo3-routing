@@ -1,6 +1,8 @@
+[Docs](../README.md) › [Background](../background.md) › Route features
+
 # Route features
 
-Everything on this page is **opt-in**. A route that declares none of these attributes is public, uncached, unthrottled and same-origin by default — which is the right default for most endpoints and costs nothing at runtime, because each feature is gated behind a registry lookup that returns `null` when the route did not declare it. The [global CORS configuration](../usage/cors.md#global-configuration) can still allow cross-origin access for every route, declared or not; a route's own [`#[Cors]`](../usage/cors.md#per-route-overrides-with-cors) replaces that global policy entirely rather than adding to it.
+Everything on this page is **opt-in**. A route that declares none of these attributes is public, uncached, unthrottled and same-origin by default, which is the right default for most endpoints and costs nothing at runtime, because each feature is gated behind a registry lookup that returns `null` when the route did not declare it. The [global CORS configuration](../usage/cors.md#global-configuration) can still allow cross-origin access for every route, declared or not; a route's own [`#[Cors]`](../usage/cors.md#per-route-overrides-with-cors) replaces that global policy entirely rather than adding to it.
 
 Each one is a separate attribute stacked next to the `#[Route]`:
 
@@ -45,12 +47,12 @@ The full pipeline, including matching and the environment filter, is in [How it 
 ## How they interact
 
 - **`#[Authenticate]` disables `#[Cache]`.** The cache key does not vary by identity, so a shared entry could leak one client's response to another. Combining them raises a build-time warning and the cache is ignored. The [caching page](../usage/caching.md) also covers the case this safeguard cannot catch: a *public* cached route whose controller inspects the frontend-user context itself.
-- **A Bearer token needs no `#[RequireRequestToken]`.** Browsers do not attach bearer tokens automatically the way they do cookies, so a cross-site request cannot forge one — bearer-protected routes are CSRF-immune. Adding it is harmless but pointless.
+- **A Bearer token needs no `#[RequireRequestToken]`.** Browsers do not attach bearer tokens automatically the way they do cookies, so a cross-site request cannot forge one: bearer-protected routes are CSRF-immune. Adding it is harmless but pointless.
 - **`keyBy: 'user'` wants an `#[Authenticate]` next to it.** Rate limiting runs before authentication, so an anonymous request has no user identity and falls back to being throttled by IP.
 - **A per-route `#[Cors]` replaces the global CORS configuration entirely** for that route, rather than merging with it field by field.
 
 ## `#[Cors]`, `#[RateLimit]` and `#[Authenticate]` are inheritable
 
-`#[Cors]`, `#[RateLimit]` and `#[Authenticate]` may sit on the **controller class**, where each supplies the default for every method route that does not declare its own — the same inheritance model as a [class-level `#[Route]` prefix](../usage/route-groups.md). A method's own attribute always replaces the class-level one entirely rather than merging with it field by field, so narrowing or replacing protection on a single method is always explicit. [`routing:debug --unprotected`](../reference/commands.md#filtering-and-inspecting) audits the *resolved* authenticator per route, so it reflects the class-level fallback automatically.
+`#[Cors]`, `#[RateLimit]` and `#[Authenticate]` may sit on the **controller class**, where each supplies the default for every method route that does not declare its own: the same inheritance model as a [class-level `#[Route]` prefix](../usage/route-groups.md). A method's own attribute always replaces the class-level one entirely rather than merging with it field by field, so narrowing or replacing protection on a single method is always explicit. [`routing:debug --unprotected`](../reference/commands.md#filtering-and-inspecting) audits the *resolved* authenticator per route, so it reflects the class-level fallback automatically.
 
 `#[Cache]`, `#[InvalidatesCache]` and `#[RequireRequestToken]` are method-only by design: a cache policy that silently applies to every method added to a class later is the wrong default, so each route restates it. PHP rejects a class-level use of them outright.

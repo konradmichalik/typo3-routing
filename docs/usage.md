@@ -1,10 +1,33 @@
-# Defining routes
+# Usage
+
+How to declare routes and add the behaviour an endpoint needs, one task per page.
+
+| Page | What's inside |
+|------|---------------|
+| [Hosts, schemes, sites and languages](usage/host-and-scope.md) | Restricting where a route answers: `schemes` with its redirect, `host` with wildcards, `sites` and `languages` |
+| [Case-insensitive paths and canonical redirects](usage/path-tolerance.md) | `caseInsensitive` and `canonical`: tolerating a variant of the path, or redirecting it to the declared one |
+| [Renaming and deprecating a route](usage/route-lifecycle.md) | `legacyPaths` for an old path after a rename, `#[DeprecatedRoute]` with its standard headers |
+| [Error responses from controllers](usage/error-responses.md) | `HttpProblemException` for expected failures, automatic JSON errors for `JsonResponse` routes |
+| [Route groups](usage/route-groups.md) | A class-level `#[Route]` as a shared prefix, which parameters inherit from it, and sharing route definitions through a base class |
+| [Typed controller arguments](usage/arguments.md) | Type coercion, backed enums, Extbase entity binding, variadics, uploaded files, and overriding the source with `#[Param]` |
+| [URL generation](usage/url-generation.md) | `routing:uri` / `routing:uris` Fluid ViewHelpers and the PHP generator, so a path is never duplicated |
+| [List/detail endpoints for database records](usage/records.md) | A recipe combining the above for exposing a table, and why that stays a recipe rather than a feature |
+| [Migrating an existing endpoint](usage/migrating-an-endpoint.md) | Moving a PSR-15 middleware, an `eID` script or a `typeNum` page to a `#[Route]`, with before and after code |
+| [Authentication & CSRF](usage/authentication.md) | `#[Authenticate]` with a bearer token, an FE user or a BE user, and `#[RequireRequestToken]` on state-changing calls |
+| [Caching](usage/caching.md) | `#[Cache]` for successful `GET` responses, invalidation by tag, write route or lifetime, ETags |
+| [Rate limiting](usage/rate-limiting.md) | `#[RateLimit]` per client IP or per logged-in user, and its storage backend |
+| [CORS](usage/cors.md) | Cross-origin browser access, globally or per route with `#[Cors]` |
+| [OpenAPI export](usage/openapi.md) | `routing:openapi`, response schemas with `#[Returns]`, and the development-only Swagger UI |
+
+Every parameter of `#[Route]` and the other attributes is listed in [Reference](reference.md).
+
+## Define a route
 
 An endpoint takes three things, and none of them is configuration:
 
 1. The controller implements the marker interface [`RouteControllerInterface`](../Classes/Routing/RouteControllerInterface.php).
-2. It is registered as a service — autoconfiguration in your `Configuration/Services.yaml` is enough.
-3. A public method carries a [`#[Route]`](../Classes/Attribute/Route.php) attribute.
+1. It is registered as a service: autoconfiguration in your `Configuration/Services.yaml` is enough.
+1. A public method carries a [`#[Route]`](../Classes/Attribute/Route.php) attribute.
 
 ```php
 use KonradMichalik\Typo3Routing\Attribute\Route;
@@ -26,23 +49,10 @@ final readonly class CourseSearchController implements RouteControllerInterface
 
 `GET /api/course-search/count` now returns that JSON. The route is discovered when the DI container is built, so a cache flush is all that publishes it.
 
-| Page | What's inside |
-|------|---------------|
-| [The `#[Route]` attribute](reference/route-attribute.md) | Every parameter at a glance, plus `requirements`, priority, optional placeholders, description and the matched route name |
-| [Hosts, schemes, sites and languages](usage/host-and-scope.md) | Restricting where a route answers: `schemes` with its redirect, `host` with wildcards, `sites` and `languages` |
-| [Case-insensitive paths and canonical redirects](usage/path-tolerance.md) | `caseInsensitive` and `canonical`: tolerating a variant of the path, or redirecting it to the declared one |
-| [Renaming and deprecating a route](usage/route-lifecycle.md) | `legacyPaths` for an old path after a rename, `#[DeprecatedRoute]` with its standard headers |
-| [Error responses from controllers](usage/error-responses.md) | `HttpProblemException` for expected failures, automatic JSON errors for `JsonResponse` routes |
-| [Route groups](usage/route-groups.md) | A class-level `#[Route]` as a shared prefix, which parameters inherit from it, and sharing route definitions through a base class |
-| [Typed controller arguments](usage/arguments.md) | Type coercion, backed enums, Extbase entity binding, variadics, uploaded files, and overriding the source with `#[Param]` |
-| [URL generation](usage/url-generation.md) | `routing:uri` / `routing:uris` Fluid ViewHelpers and the PHP generator, so a path is never duplicated |
-| [List/detail endpoints for database records](usage/records.md) | A recipe combining the above for exposing a table, and why that stays a recipe rather than a feature |
-| [Migrating an existing endpoint](usage/migrating-an-endpoint.md) | Moving a PSR-15 middleware, an `eID` script or a `typeNum` page to a `#[Route]`, with before and after code |
-
 Two consequences of that shape are worth stating up front, because they explain most of what follows:
 
-- **The method signature is the input contract.** A controller method declares only the parameters it needs — there is no fixed signature. Type-hint `ServerRequestInterface` to receive the request; every other parameter is resolved by name from the path, query string or body and cast to its declared type. See [Typed controller arguments](usage/arguments.md).
-- **Contradictions fail at build time, not at request time.** Duplicate route names, unsupported parameter shapes, a `defaults` entry on a non-trailing placeholder, a modifier attribute on a method without a `#[Route]` — all of these stop the container build with an explicit message.
+- **The method signature is the input contract.** A controller method declares only the parameters it needs: there is no fixed signature. Type-hint `ServerRequestInterface` to receive the request; every other parameter is resolved by name from the path, query string or body and cast to its declared type. See [Typed controller arguments](usage/arguments.md).
+- **Contradictions fail at build time, not at request time.** Duplicate route names, unsupported parameter shapes, a `defaults` entry on a non-trailing placeholder, a modifier attribute on a method without a `#[Route]`: all of these stop the container build with an explicit message.
 
 One gap in that second promise is worth knowing about if you [share route definitions through a base class](usage/route-groups.md#declare-the-route-methods-final): a method override that repeats the parent's `#[Route]` but drops a modifier it carried is not detected, because nothing in the build knows what the overridden method declared.
 

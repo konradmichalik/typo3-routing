@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Rate limiting
+
 # Rate limiting
 
 Add the optional `#[RateLimit]` attribute next to a `#[Route]` to throttle requests per client IP:
@@ -22,13 +24,13 @@ public function submit(ServerRequestInterface $request): ResponseInterface
 | `keyBy`    | `string` | `'ip'`             | What to throttle per: `'ip'` or `'user'` (the logged-in frontend user).     |
 
 - Built on [`symfony/rate-limiter`](https://symfony.com/doc/current/rate_limiter.html); buckets are stored in the dedicated `typo3_routing_ratelimit` cache. It is in TYPO3's default cache group `all` only, so clearing the frontend or page caches keeps live counters, while "Flush all caches" resets them like every other cache. Otherwise buckets expire on their own TTL.
-- Applies to **all HTTP methods** of the route. When the limit is exceeded the dispatcher returns `429 Too Many Requests` (RFC 9457 `application/problem+json`) with a `Retry-After` header — and the same value as a `retryAfter` member in the problem body, so clients that only inspect the JSON don't need to parse headers — **before** the response cache is consulted — a cacheable response cannot bypass the limit.
-- Every response from a rate-limited route — accepted or blocked — carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (a Unix timestamp), so a client can see its quota without waiting for a `429`.
+- Applies to **all HTTP methods** of the route. When the limit is exceeded the dispatcher returns `429 Too Many Requests` (RFC 9457 `application/problem+json`) with a `Retry-After` header and the same value as a `retryAfter` member in the problem body, so clients that only inspect the JSON don't need to parse headers. The check runs **before** the response cache is consulted, so a cacheable response cannot bypass the limit.
+- Every response from a rate-limited route (accepted or blocked) carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset` (a Unix timestamp), so a client can see its quota without waiting for a `429`.
 - The client is keyed by the resolved remote address (`normalizedParams`, so reverse-proxy headers are honoured when configured). IPv6 clients are keyed by their `/64` prefix, because a single client usually controls a whole `/64` and could otherwise get a fresh bucket for every address; different spellings of the same `/64` share one bucket. IPv4 addresses are used as they are, and IPv4-mapped IPv6 addresses (`::ffff:203.0.113.5`) count as the IPv4 address. An unsupported `policy` or `keyBy` raises a build-time exception.
 
 ## Class-level `#[RateLimit]`
 
-`#[RateLimit]` may also sit on the **controller class**, where it supplies the default for every method route that does not declare its own — the same fallback model as a class-level [`#[Cors]`](cors.md#per-route-overrides-with-cors).
+`#[RateLimit]` may also sit on the **controller class**, where it supplies the default for every method route that does not declare its own: the same fallback model as a class-level [`#[Cors]`](cors.md#per-route-overrides-with-cors).
 
 ```php
 #[RateLimit(limit: 30, interval: '1 minute')]
@@ -45,11 +47,11 @@ final class AccountController implements RouteControllerInterface
 }
 ```
 
-A method's own `#[RateLimit]` always replaces the class-level one entirely rather than combining with it — the same rule as `#[Cors]`.
+A method's own `#[RateLimit]` always replaces the class-level one entirely rather than combining with it: the same rule as `#[Cors]`.
 
 ### Throttling per user
 
-`keyBy: 'user'` throttles each **logged-in frontend user** independently instead of by IP — the right choice for authenticated endpoints, where an office behind one NAT IP would otherwise share a single quota, and a single user across several IPs could otherwise slip the limit.
+`keyBy: 'user'` throttles each **logged-in frontend user** independently instead of by IP; the right choice for authenticated endpoints, where an office behind one NAT IP would otherwise share a single quota, and a single user across several IPs could otherwise slip the limit.
 
 ```php
 #[Route(path: '/api/account/export', name: 'account_export')]
@@ -62,8 +64,7 @@ Because rate limiting runs **before** authentication, an anonymous request to a 
 
 > [!NOTE]
 > Behind a reverse proxy or CDN, configure `$GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyIP']` so the real client IP is used as the rate-limit key instead of the proxy address.
-
-> [!NOTE]
+>
 > Counters are **best-effort under concurrency**: bucket updates are not cross-process locked, so parallel requests can briefly exceed the configured limit. Treat the limit as a throttle, not as an exact quota or a hard security boundary.
 
 ## Storage backend

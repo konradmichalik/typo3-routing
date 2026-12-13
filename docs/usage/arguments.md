@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Typed controller arguments
+
 # Typed controller arguments
 
 Instead of reading values off the request by hand, declare them as **typed method parameters**. The extension reflects each routed method's signature at container-compile time and resolves the arguments at dispatch:
@@ -10,10 +12,10 @@ Instead of reading values off the request by hand, declare them as **typed metho
 | `UploadedFileInterface $file`     | The [uploaded file](#uploaded-files) of that name. |
 | Any other scalar name             | Query string, then request body.       |
 
-Values are coerced to the declared type (`int`, `float`, `bool`, `string`, `array`, `mixed`; untyped = raw string) — including **backed enums**. A value that cannot be coerced, or a missing parameter without a default, yields a **400** before the controller runs. Optional parameters use their PHP default; nullable parameters become `null` when absent. An empty value (`?page=`, typically an empty form field) counts as absent for a parameter with a PHP default, except for `bool`, where it stays `false`.
+Values are coerced to the declared type (`int`, `float`, `bool`, `string`, `array`, `mixed`; untyped = raw string), including **backed enums**. A value that cannot be coerced, or a missing parameter without a default, yields a **400** before the controller runs. Optional parameters use their PHP default; nullable parameters become `null` when absent. An empty value (`?page=`, typically an empty form field) counts as absent for a parameter with a PHP default, except for `bool`, where it stays `false`.
 
 > [!NOTE]
-> The request **body** is read as form fields for `application/x-www-form-urlencoded`/`multipart` POSTs, and decoded from the raw stream for `application/json` requests — so JSON payloads (and any `PUT`/`PATCH` body) bind to parameters the same way. The body stream stays rewound, so a controller that injects `ServerRequestInterface` can still read it.
+> The request **body** is read as form fields for `application/x-www-form-urlencoded`/`multipart` POSTs, and decoded from the raw stream for `application/json` requests: so JSON payloads (and any `PUT`/`PATCH` body) bind to parameters the same way. The body stream stays rewound, so a controller that injects `ServerRequestInterface` can still read it.
 
 ```php
 #[Route(path: '/api/courses/{id}', name: 'course_show', requirements: ['id' => '\d+'])]
@@ -57,7 +59,7 @@ public function byStatus(Status $status): ResponseInterface
 
 ## Entity resolution
 
-A parameter typed as an **Extbase domain object** — any class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface` — resolves to the hydrated record. The raw identifier is read using the same source rules as any other parameter (path placeholder, query, or body), then looked up via TYPO3's `PersistenceManagerInterface::getObjectByIdentifier()` — no repository wiring needed.
+A parameter typed as an **Extbase domain object** (any class implementing `TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface`) resolves to the hydrated record. The raw identifier is read using the same source rules as any other parameter (path placeholder, query, or body), then looked up via TYPO3's `PersistenceManagerInterface::getObjectByIdentifier()`; no repository wiring needed.
 
 ```php
 use MyVendor\MyExtension\Domain\Model\News;
@@ -69,13 +71,12 @@ public function show(News $news): ResponseInterface
 }
 ```
 
-A malformed identifier (not an integer) yields a **400**, same as an invalid `int` parameter. A well-formed identifier with no matching record yields a **404** — regardless of whether the parameter is nullable; nullability only governs a *missing* input, not one that fails to resolve. Variadic entity parameters (`News ...$items`) are rejected at compile time.
+A malformed identifier (not an integer) yields a **400**, same as an invalid `int` parameter. A well-formed identifier with no matching record yields a **404**: regardless of whether the parameter is nullable; nullability only governs a *missing* input, not one that fails to resolve. Variadic entity parameters (`News ...$items`) are rejected at compile time.
 
-> [!NOTE]
-> `getObjectByIdentifier()` respects Extbase's enable-fields (a hidden/deleted record resolves as **404**), but does not restrict by storage page or apply a workspace overlay — a record on any page/pid is resolvable by uid.
+`getObjectByIdentifier()` respects Extbase's enable-fields (a hidden/deleted record resolves as **404**), but does not restrict by storage page or apply a workspace overlay: a record on any page/pid is resolvable by uid.
 
 > [!WARNING]
-> Entity binding resolves **any** valid identifier — it is a lookup, not an authorization check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
+> Entity binding resolves **any** valid identifier: it is a lookup, not an authorization check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
 
 Building a list *and* detail endpoint over the same table is common enough to have its own recipe: see [Records](records.md).
 
@@ -145,7 +146,7 @@ public function search(
 
 ### Declaring the constraint at the parameter
 
-A `requirement` is folded into the route's `requirements` at build time, keyed by the **wire name** — so with `#[Param(name: 'q', requirement: '\w+')] string $term` the constraint lands under `q`, not `term`. Enforcement, `routing:debug` and the OpenAPI export are therefore identical to declaring it on the `#[Route]`; only the place you write it differs.
+A `requirement` is folded into the route's `requirements` at build time, keyed by the **wire name**: so with `#[Param(name: 'q', requirement: '\w+')] string $term` the constraint lands under `q`, not `term`. Enforcement, `routing:debug` and the OpenAPI export are therefore identical to declaring it on the `#[Route]`; only the place you write it differs.
 
 The reason to prefer it is that a `#[Param]` also carries the parameter's **PHP default** into the route:
 
@@ -158,14 +159,14 @@ public function blog(#[Param(requirement: '\d+')] int $page = 1): ResponseInterf
 
 Two rules follow from this:
 
-- **A parameter with a `#[Param]` requirement *and* a PHP default is optional but still constrained.** A missing value falls back to the default instead of yielding a `400`; a value that *is* present is still checked against the regex. On the `#[Route]` a non-path requirement is always mandatory, so this combination can only be expressed here — and only the `#[Param]`'s own requirement is relaxed: `#[Route(requirements: ['page' => '\d+'])]` on `int $page = 1` stays mandatory, PHP default or not.
-- **Only `#[Param]`-carrying parameters contribute.** A parameter without the attribute behaves exactly as before — a PHP default alone never makes a path placeholder optional.
+- **A parameter with a `#[Param]` requirement *and* a PHP default is optional but still constrained.** A missing value falls back to the default instead of yielding a `400`; a value that *is* present is still checked against the regex. On the `#[Route]` a non-path requirement is always mandatory, so this combination can only be expressed here: and only the `#[Param]`'s own requirement is relaxed: `#[Route(requirements: ['page' => '\d+'])]` on `int $page = 1` stays mandatory, PHP default or not.
+- **Only `#[Param]`-carrying parameters contribute.** A parameter without the attribute behaves exactly as before: a PHP default alone never makes a path placeholder optional.
 
 `name` is resolved *before* the source is inferred, so the lookup key decides where the value comes from: `#[Param(name: 'page')] int $number` on a `/api/blog/{page}` route reads the **path** placeholder, and its default is hoisted like any other.
 
 ### Documenting the parameter
 
-`description` is the per-parameter counterpart to `#[Route(description:)]`, which summarises the *operation*. It reaches the OpenAPI document as the parameter's `description` — or, for a body parameter, as the `description` of its property in the request-body schema. Parameters without one stay free of the key entirely.
+`description` is the per-parameter counterpart to `#[Route(description:)]`, which summarises the *operation*. It reaches the OpenAPI document as the parameter's `description`, or, for a body parameter, as the `description` of its property in the request-body schema. Parameters without one stay free of the key entirely.
 
 ```php
 #[Route(path: '/api/courses', name: 'courses_filter')]
@@ -197,9 +198,9 @@ public function search(
 
 Rejected at build time, so the route definition never contradicts itself:
 
-- A key **constrained** on both the method's `#[Route]` and a `#[Param]`, or **defaulted** on both — the two could disagree, and the `#[Param]` would silently win. A *class-level* `#[Route]` requirement or default is only a base and stays overridable.
-- `requirement: ''` on a defaulted parameter — `''` means "must be present", which the default contradicts.
-- A default on a placeholder that is not at the end of the path — only a trailing placeholder can become optional, so the default would be silently inert.
+- A key **constrained** on both the method's `#[Route]` and a `#[Param]`, or **defaulted** on both: the two could disagree, and the `#[Param]` would silently win. A *class-level* `#[Route]` requirement or default is only a base and stays overridable.
+- `requirement: ''` on a defaulted parameter; `''` means "must be present", which the default contradicts.
+- A default on a placeholder that is not at the end of the path: only a trailing placeholder can become optional, so the default would be silently inert.
 - `min`/`max` on anything but an `int` or `float` parameter, and `minLength`/`maxLength` on anything but a `string` parameter. Untyped and `mixed` parameters, backed enums and entities have no single value to compare, so a constraint there is rejected rather than ignored.
 - `min` greater than `max`, `minLength` greater than `maxLength`, or a negative length: no value could pass.
 - A `min` or `max` of `INF`, `-INF` or `NAN`: it bounds nothing and cannot be exported to JSON.

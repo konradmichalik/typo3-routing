@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › List/detail endpoints for database records
+
 # List/detail endpoints for database records
 
 This is a recipe, not a feature: the extension ships no record, query, or serialisation layer, and does not plan to add one (see [Decision: why this is documentation, not a feature](#decision-why-this-is-documentation-not-a-feature)). Everything below combines pieces documented elsewhere. What follows is how to combine them for the recurring case of exposing a database table as a list and a detail endpoint.
@@ -50,7 +52,7 @@ final class ProductController extends ResourceController { /* … */ }
 
 The route methods are `final` on purpose: overriding one instead of the `abstract protected` hooks would silently drop it, exactly as described for the base-class pattern in general.
 
-[`#[Param]`](arguments.md#overriding-the-source-with-param) resolves `page` and `q` with their `requirement` hoisted into the route, so a malformed `page` is a **400** before `query()` ever runs. The detail route's `#[uid]` requirement gives the same guarantee for the identifier, and typing `findOne()`'s parameter (or the method itself) against an Extbase `DomainObjectInterface` would additionally resolve the record for you — see [Entity resolution](arguments.md#entity-resolution) — though a hand-written `findOne()` is usually the better fit here, since it is the one place field exposure and `pid` scoping (below) need to happen anyway.
+[`#[Param]`](arguments.md#overriding-the-source-with-param) resolves `page` and `q` with their `requirement` hoisted into the route, so a malformed `page` is a **400** before `query()` ever runs. The detail route's `#[uid]` requirement gives the same guarantee for the identifier, and typing `findOne()`'s parameter (or the method itself) against an Extbase `DomainObjectInterface` would additionally resolve the record for you: see [Entity resolution](arguments.md#entity-resolution): though a hand-written `findOne()` is usually the better fit here, since it is the one place field exposure and `pid` scoping (below) need to happen anyway.
 
 ## What the consumer owns
 
@@ -67,7 +69,7 @@ None of these are provided, and none should be inferred from TCA:
 
 ## Pitfalls
 
-- **`pid` scope on the detail endpoint.** Without it, `/products/{uid}` is an enumeration oracle over the entire table, regardless of which records the site is supposed to expose. Entity binding resolves any valid identifier without an ownership check — see the [warning in Entity resolution](arguments.md#entity-resolution).
+- **`pid` scope on the detail endpoint.** Without it, `/products/{uid}` is an enumeration oracle over the entire table, regardless of which records the site is supposed to expose. Entity binding resolves any valid identifier without an ownership check: see the [warning in Entity resolution](arguments.md#entity-resolution).
 - **Restrictions.** `deleted`, `hidden`, `starttime`/`endtime` and `fe_group` all need to be applied. The frontend restriction container is the correct default, not `QueryBuilder`'s own defaults.
 - **Language overlay and site scope.** A record API that ignores language returns default-language rows to a translated request.
 - **Cache tags.** A response cached with [`#[Cache]`](caching.md) is flushed on a DataHandler change only through the tags you declare: a tag that names the table (`tags: ['tx_shop_product']`) on a change to any record of it, a `{table}_{uid}` tag (`tx_shop_product_5`) on a change to that one record. The attribute does not derive tags for you. On a detail route, bind the record tag to the path parameter: `/products/{uid}` with `tags: ['tx_shop_product_{uid}']` stores `/products/5` under `tx_shop_product_5`, which the core flushes when record 5 changes, and leaves the other products cached. With translated records, keep the table tag as well: a change to a translation flushes the tag of the translation's uid, not the one in the path. See [Record tags from path parameters](caching.md#record-tags-from-path-parameters).

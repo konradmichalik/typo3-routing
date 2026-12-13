@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Authentication & CSRF
+
 # Authentication & CSRF
 
 Two optional attributes protect a route: `#[Authenticate]` decides who may call it, and `#[RequireRequestToken]` adds CSRF protection to state-changing endpoints.
@@ -19,7 +21,7 @@ Two optional attributes protect a route: `#[Authenticate]` decides who may call 
 
 ## `#[Authenticate]`
 
-`#[Authenticate]` names a [`RouteAuthenticatorInterface`](../../Classes/Authentication/RouteAuthenticatorInterface.php) implementation that decides whether a request may reach the controller. Authentication is *code behind an interface* — the attribute only selects which authenticator applies and passes options through.
+`#[Authenticate]` names a [`RouteAuthenticatorInterface`](../../Classes/Authentication/RouteAuthenticatorInterface.php) implementation that decides whether a request may reach the controller. Authentication is *code behind an interface*: the attribute only selects which authenticator applies and passes options through.
 
 ```php
 use KonradMichalik\Typo3Routing\Attribute\{Authenticate, Route};
@@ -38,7 +40,7 @@ public function report(): ResponseInterface
 | `authenticator` | `class-string`        | –       | FQCN of a registered `RouteAuthenticatorInterface` service.          |
 | `options`       | `array<string,mixed>` | `[]`    | Passed verbatim to `authenticate()`.                                 |
 
-- The attribute is **repeatable, and multiple attributes are combined with OR** — the route is reachable as soon as *one* authenticator accepts. The real case: "a logged-in FE user **or** a valid token".
+- The attribute is **repeatable, and multiple attributes are combined with OR**: the route is reachable as soon as *one* authenticator accepts. The real case: "a logged-in FE user **or** a valid token".
 - When every authenticator rejects, the dispatcher returns `401 Unauthorized` (RFC 9457 `application/problem+json`).
 - A referenced class that is not a registered service, or does not implement the interface, is a **build-time error**.
 
@@ -47,7 +49,7 @@ public function report(): ResponseInterface
 
 ## Class-level `#[Authenticate]`
 
-`#[Authenticate]` may also sit on the **controller class**, where it supplies the default for every method route that does not declare its own — the same fallback model as a class-level [`#[Cors]`](cors.md#per-route-overrides-with-cors).
+`#[Authenticate]` may also sit on the **controller class**, where it supplies the default for every method route that does not declare its own: the same fallback model as a class-level [`#[Cors]`](cors.md#per-route-overrides-with-cors).
 
 ```php
 #[Authenticate(FrontendUserAuthenticator::class)]
@@ -64,16 +66,16 @@ final class AccountController implements RouteControllerInterface
 }
 ```
 
-A method's own `#[Authenticate]` attribute(s) always replace the class-level list entirely rather than combining with it — the same rule as `#[Cors]`. `routing:debug --unprotected` audits the *resolved* authenticator per route, so it reflects the class-level fallback without any extra configuration.
+A method's own `#[Authenticate]` attribute(s) always replace the class-level list entirely rather than combining with it: the same rule as `#[Cors]`. `routing:debug --unprotected` audits the *resolved* authenticator per route, so it reflects the class-level fallback without any extra configuration.
 
 > [!CAUTION]
-> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all** — the inherited routes become public. When sharing routes through a [base class](route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
+> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all**: the inherited routes become public. When sharing routes through a [base class](route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
 
 ## Built-in authenticators
 
 ### `BearerTokenAuthenticator`
 
-Compares `Authorization: Bearer <token>` against a secret read from a **process environment variable**. Only the variable *name* is ever stored in config — never the value.
+Compares `Authorization: Bearer <token>` against a secret read from a **process environment variable**. Only the variable *name* is ever stored in config: never the value.
 
 - `options['envName']` overrides the variable name; otherwise the `bearerTokenEnvName` extension setting is used, defaulting to `ROUTING_BEARER_TOKEN`.
 - **Fails closed**: an unset/empty expected token rejects every request. The comparison is constant-time (`hash_equals`). The token is never logged or echoed.
@@ -81,9 +83,9 @@ Compares `Authorization: Bearer <token>` against a secret read from a **process 
 - If the `Authorization` header itself never reaches PHP (see the Apache warning below), the authenticator also accepts the token from the `REDIRECT_HTTP_AUTHORIZATION` server param, which some `mod_rewrite` setups populate even without `CGIPassAuth`. This is defense-in-depth, not a substitute for fixing the web server config.
 
 > [!WARNING]
-> **Apache + PHP-FPM (`mod_proxy_fcgi`) strips the `Authorization` header by default.** The symptom is a `401 Unauthorized` even though the sent token exactly matches the expected environment variable — the header simply never arrives at PHP, so `getHeaderLine('Authorization')` is always empty.
+> **Apache + PHP-FPM (`mod_proxy_fcgi`) strips the `Authorization` header by default.** The symptom is a `401 Unauthorized` even though the sent token exactly matches the expected environment variable: the header simply never arrives at PHP, so `getHeaderLine('Authorization')` is always empty.
 >
-> Fix: add `CGIPassAuth On` to the `.htaccess` or vhost configuration. Note that a vhost configuration can silently override a `.htaccess` directive — if the header is still missing after adding `CGIPassAuth On`, verify with `apachectl -M` (is `mod_proxy_fcgi` even the module in play?) or a debug dump of the incoming request headers before assuming the fix didn't work.
+> Fix: add `CGIPassAuth On` to the `.htaccess` or vhost configuration. Note that a vhost configuration can silently override a `.htaccess` directive: if the header is still missing after adding `CGIPassAuth On`, verify with `apachectl -M` (is `mod_proxy_fcgi` even the module in play?) or a debug dump of the incoming request headers before assuming the fix didn't work.
 
 ### `FrontendUserAuthenticator`
 
@@ -91,7 +93,7 @@ Passes when a frontend user is logged in (`Context` `frontend.user` aspect). Opt
 
 ### `BackendUserAuthenticator`
 
-Passes when a backend user is logged in (`Context` `backend.user` aspect) — useful for admin/diagnostic endpoints on the frontend.
+Passes when a backend user is logged in (`Context` `backend.user` aspect): useful for admin/diagnostic endpoints on the frontend.
 
 > [!NOTE]
 > `FrontendUserAuthenticator` / `BackendUserAuthenticator` only work when the dispatcher runs **after** the corresponding TYPO3 auth middleware. The default middleware placement already guarantees this (see [Middleware placement](../configuration.md#middleware-placement)). A Bearer-only setup needs neither.
@@ -114,7 +116,7 @@ Authenticators run before the request body is validated. One that reads the body
 
 ## Caching authenticated routes
 
-Authenticated routes are **never served from the shared response cache** (the cache key does not vary by identity, so a cached entry would leak one client's response to another). The dispatcher forces `no-store` for any route with an `#[Authenticate]` attribute — combining it with `#[Cache]` raises a build-time **warning** and the cache is ignored.
+Authenticated routes are **never served from the shared response cache** (the cache key does not vary by identity, so a cached entry would leak one client's response to another). The dispatcher forces `no-store` for any route with an `#[Authenticate]` attribute: combining it with `#[Cache]` raises a build-time **warning** and the cache is ignored.
 
 ## `#[RequireRequestToken]` (CSRF)
 
@@ -152,7 +154,7 @@ Render a token for the scope into the page that hosts the calling JavaScript wit
 </script>
 ```
 
-Issuing the token also emits the signing nonce cookie that the verification needs — without rendering the token on the page, the client cannot produce a valid one.
+Issuing the token also emits the signing nonce cookie that the verification needs: without rendering the token on the page, the client cannot produce a valid one.
 
 ## Deployment notes (Bearer)
 
@@ -161,8 +163,8 @@ A static Bearer token is a shared secret read from the process environment. Thes
 1. **TYPO3 does not load `.env` itself.** The token must be a real process environment variable.
    - DDEV: `web_environment` in `.ddev/config.yaml` (keep the secret in a gitignored `config.local.yaml`).
    - Production: a hosting/container environment variable.
-2. **php-fpm `clear_env`.** fpm clears the pool environment by default (`clear_env = yes`), so `getenv()` returns `false` even though the variable is set in the container. Set `clear_env = no` or add `env[ROUTING_BEARER_TOKEN] = …` to the pool. This is the classic "works locally, breaks in production".
-3. **The `Authorization` header.** Apache does not always pass it through CGI/FPM — enable `CGIPassAuth On` or add a rewrite that sets `HTTP_AUTHORIZATION`.
+1. **php-fpm `clear_env`.** fpm clears the pool environment by default (`clear_env = yes`), so `getenv()` returns `false` even though the variable is set in the container. Set `clear_env = no` or add `env[ROUTING_BEARER_TOKEN] = …` to the pool. This is the classic "works locally, breaks in production".
+1. **The `Authorization` header.** Apache does not always pass it through CGI/FPM: enable `CGIPassAuth On` or add a rewrite that sets `HTTP_AUTHORIZATION`.
 
 > [!CAUTION]
-> Serve Bearer-protected endpoints over **HTTPS only** — a static token is a shared secret sent in clear text on the wire.
+> Serve Bearer-protected endpoints over **HTTPS only**: a static token is a shared secret sent in clear text on the wire.

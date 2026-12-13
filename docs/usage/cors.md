@@ -1,6 +1,8 @@
+[Docs](../README.md) › [Usage](../usage.md) › CORS
+
 # CORS
 
-Browser clients on a different origin need CORS headers. CORS is **off by default**. It can be switched on globally for every matched attribute route, or per route with `#[Cors]` — and a per-route attribute works even when the global configuration is entirely off. Preflight `OPTIONS` requests are answered automatically with a `204`, before authentication ever runs.
+Browser clients on a different origin need CORS headers. CORS is **off by default**. It can be switched on globally for every matched attribute route, or per route with `#[Cors]`, and a per-route attribute works even when the global configuration is entirely off. Preflight `OPTIONS` requests are answered automatically with a `204`, before authentication ever runs.
 
 ## Global configuration
 
@@ -17,11 +19,11 @@ Configured under **Settings → Extension Configuration → typo3_routing**; a n
 The allowed **methods** for a preflight are derived automatically from the route(s) matching the path (plus `OPTIONS`). A route invisible in the current context (`env`, `sites`, `languages`) contributes none, and a path holding only such routes is answered like a missing path. An origin that is not on the allow-list (or a request without an `Origin` header) receives no CORS headers. Under an explicit origin list every response, allowed or not, still carries `Vary: Origin`, so a shared cache never serves the variant without `Access-Control-Allow-Origin` to an allowed origin. The `*` wildcard answers every origin alike and sends no `Vary`.
 
 > [!WARNING]
-> `cors.allowCredentials` only takes effect with an **explicit** origin list. Combined with the `*` wildcard it is ignored (a PHP warning is logged): reflecting arbitrary origins with `Access-Control-Allow-Credentials: true` would let **any** website read authenticated API responses — exactly what the CORS spec's wildcard/credentials prohibition exists to prevent.
+> `cors.allowCredentials` only takes effect with an **explicit** origin list. Combined with the `*` wildcard it is ignored (a PHP warning is logged): reflecting arbitrary origins with `Access-Control-Allow-Credentials: true` would let **any** website read authenticated API responses; exactly what the CORS spec's wildcard/credentials prohibition exists to prevent.
 
 ## Per-route overrides with `#[Cors]`
 
-Cross-origin access is often only needed for a handful of routes — e.g. a public widget endpoint consumed by a partner site — while the rest of the API should stay same-origin.
+Cross-origin access is often only needed for a handful of routes (e.g. a public widget endpoint consumed by a partner site), while the rest of the API should stay same-origin.
 
 ```php
 #[Route(path: '/api/widget/data', name: 'widget_data')]
@@ -29,7 +31,7 @@ Cross-origin access is often only needed for a handful of routes — e.g. a publ
 public function data(): ResponseInterface { /* … */ }
 ```
 
-- **Precedence**: a method's own `#[Cors]` wins entirely over a class-level one, which wins entirely over the global configuration — it is not merged field by field.
+- **Precedence**: a method's own `#[Cors]` wins entirely over a class-level one, which wins entirely over the global configuration; it is not merged field by field.
 - `#[Cors]` **enables CORS for that route even when the global configuration is entirely off** (`cors.allowedOrigins` empty).
-- `allowedOrigins: ['*']` combined with `allowCredentials: true` is rejected at **build time** (container compile fails) — unlike the global configuration's runtime downgrade-with-warning, a per-route attribute is an explicit, deliberate choice, so a misconfiguration fails loudly instead of silently falling back.
-- Preflight (`OPTIONS` + `Access-Control-Request-Method`) is answered using the resolved per-route policy: the dispatcher matches on the *intended* method (from `Access-Control-Request-Method`) to resolve the specific route — and with it, its own `#[Cors]` — before authentication ever runs. A route that is invisible in the current context (bound to another [environment](../configuration.md#environment-bound-routes), site or language) gets no preflight answer: the preflight is answered exactly like one for a path no route matches.
+- `allowedOrigins: ['*']` combined with `allowCredentials: true` is rejected at **build time** (container compile fails); unlike the global configuration's runtime downgrade-with-warning, a per-route attribute is an explicit, deliberate choice, so a misconfiguration fails loudly instead of silently falling back.
+- Preflight (`OPTIONS` + `Access-Control-Request-Method`) is answered using the resolved per-route policy: the dispatcher matches on the *intended* method (from `Access-Control-Request-Method`) to resolve the specific route (and with it, its own `#[Cors]`) before authentication ever runs. A route that is invisible in the current context (bound to another [environment](../configuration.md#environment-bound-routes), site or language) gets no preflight answer: the preflight is answered exactly like one for a path no route matches.

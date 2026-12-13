@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Case-insensitive paths and canonical redirects
+
 # Case-insensitive paths and canonical redirects
 
 A route matches its declared path exactly, apart from the trailing slash, which is tolerated by default (see [Trailing slashes](../configuration.md#trailing-slashes)). `caseInsensitive` widens that tolerance to letter case, and `canonical` turns any tolerated variant into a `308` redirect to the declared path.
@@ -45,4 +47,4 @@ Answering both forms directly is right for API clients, who should not pay a sec
 /downloads/report/     →  308 → /downloads/report
 ```
 
-`308` rather than `301` or `302`, because it preserves the request method and body — a tolerated `POST` is never silently downgraded to `GET`. A route with placeholders redirects to the concrete resolved path, never to the `{id}` template, and the query string carries over unchanged. `405` still wins over the redirect: a path that matches with the wrong method answers `405` regardless of which variant it was. Nullable and class-level inheritance work exactly like `caseInsensitive`. Not opting in (the default) keeps today's behaviour: both forms answered directly, no redirect.
+`308` rather than `301` or `302`, because it preserves the request method and body: a tolerated `POST` is never silently downgraded to `GET`. A route with placeholders redirects to the concrete resolved path, never to the `{id}` template, and the query string carries over unchanged. `405` still wins over the redirect: a path that matches with the wrong method answers `405` regardless of which variant it was. Nullable and class-level inheritance work exactly like `caseInsensitive`. Not opting in (the default) keeps today's behaviour: both forms answered directly, no redirect.

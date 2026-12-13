@@ -23,20 +23,26 @@ All of them live under **Settings → Extension Configuration → typo3_routing*
 - [Environment-bound routes](#environment-bound-routes)
 - [Middleware placement](#middleware-placement)
 
+## Before going live
+
+- **Nothing is cached separately.** Route discovery rides on the DI container cache, so a cache flush is the only publishing step.
+- **Unmatched paths fall through to page rendering by default.** If API clients should get a machine-readable `404` for a mistyped endpoint instead of the TYPO3 error page, set [`exclusivePrefixes`](#exclusive-path-prefixes); it is the one setting most API installations end up wanting.
+- **Secrets stay out of the configuration.** Only the *name* of the environment variable holding a bearer token is ever stored, never its value. The [deployment notes](usage/authentication.md#deployment-notes-bearer) list the three things that reliably break in the transition to production.
+
 ## Path gate
 
-The dispatcher only reaches the matcher for paths that could plausibly belong to a route. That gate is **derived from your `#[Route]` paths at container compile time** — the static leading segment of every path (plus its slashless form where it ends in a slash, so the [trailing-slash tolerance](#trailing-slashes) below can do its work), baked into the compiled container next to the compiled matcher, merged with the [exclusive path prefixes](#exclusive-path-prefixes) below (configured and class-level alike) — an exclusively claimed path space must reach the dispatcher even where it holds no route at all. It needs no configuration and cannot drift out of sync with your routes: put an endpoint at `/webhook/stripe` and the gate covers it automatically.
+The dispatcher only reaches the matcher for paths that could plausibly belong to a route. That gate is **derived from your `#[Route]` paths at container compile time**: the static leading segment of every path (plus its slashless form where it ends in a slash, so the [trailing-slash tolerance](#trailing-slashes) below can do its work), baked into the compiled container next to the compiled matcher, merged with the [exclusive path prefixes](#exclusive-path-prefixes) below (configured and class-level alike): an exclusively claimed path space must reach the dispatcher even where it holds no route at all. It needs no configuration and cannot drift out of sync with your routes: put an endpoint at `/webhook/stripe` and the gate covers it automatically.
 
 A path outside the gate falls through to normal page rendering. With no routes registered and no exclusive prefix configured, the gate is empty and rejects everything. The gate decision itself takes well under a microsecond; what a page request still pays is constructing the middleware, see [What an unrelated page request costs](background/performance.md#what-an-unrelated-page-request-costs).
 
 > [!NOTE]
-> A route whose path starts with a placeholder (e.g. `/{slug}`) has no static prefix, so it opens the gate for every path — the matcher then decides. That is unavoidable and correct: such a route can match anywhere.
+> A route whose path starts with a placeholder (e.g. `/{slug}`) has no static prefix, so it opens the gate for every path: the matcher then decides. That is unavoidable and correct: such a route can match anywhere.
 
 Route paths in the `#[Route]` attribute are always written in full.
 
 ## Trailing slashes
 
-A route declared as `/api/example` also answers `/api/example/`, and a path declared *with* a trailing slash equally answers the form without one — the same endpoint never needs a second `#[Route]`. Both forms return the response directly; there is no redirect, so API clients never pay a second round trip.
+A route declared as `/api/example` also answers `/api/example/`, and a path declared *with* a trailing slash equally answers the form without one: the same endpoint never needs a second `#[Route]`. Both forms return the response directly; there is no redirect, so API clients never pay a second round trip.
 
 | Setting         | Description                                                                                  | Default |
 |-----------------|----------------------------------------------------------------------------------------------|---------|
@@ -46,7 +52,7 @@ The tolerance costs nothing in the normal case: the extra match attempt only run
 
 Two things stay untouched by it:
 
-- **The declared form stays canonical.** Generated URLs ([`{routing:uri()}`, `RouteUrlGenerator`](usage/url-generation.md)) keep exactly the form you wrote, and so do the route exports that report it — [`routing:debug`](reference/commands.md#routingdebug) and the [OpenAPI document](usage/openapi.md).
+- **The declared form stays canonical.** Generated URLs ([`{routing:uri()}`, `RouteUrlGenerator`](usage/url-generation.md)) keep exactly the form you wrote, and so do the route exports that report it; [`routing:debug`](reference/commands.md#routingdebug) and the [OpenAPI document](usage/openapi.md).
 - **`405` beats the retry.** A path that matches a route under the active `trailingSlash` policy but uses the wrong HTTP method answers `405` with its `Allow` header (listing only routes visible in the current context, see [Environment-bound routes](#environment-bound-routes)). With `trailingSlash: 0`, the opposite-slash form is not a path match at all and stays a plain `404`, not a `405`.
 
 Case is a separate matter and has no global switch: a route opts into it individually with `#[Route(caseInsensitive: true)]`, see [Case-insensitive paths](usage/path-tolerance.md#case-insensitive-paths).
@@ -59,7 +65,7 @@ You can reserve path spaces **exclusively** for attribute routes, feeding them i
 |---------------------|---------------------------------------------------------------------------------------------------|-----------|
 | `exclusivePrefixes` | Comma-separated list of path spaces reserved for the API, e.g. `/api/, /va/`. **Empty disables it.** | *(empty)* |
 
-This is **not** needed to make routes work — only to control what happens to unmatched paths:
+This is **not** needed to make routes work, only to control what happens to unmatched paths:
 
 | Request                                    | `exclusivePrefixes` empty (default) | `exclusivePrefixes = /api/` |
 |--------------------------------------------|-------------------------------------|-----------------------------|
@@ -111,9 +117,9 @@ A class-level `#[Route(env:)]` supplies the default for every method route that 
 
 ## Middleware placement
 
-The dispatcher middleware runs in the **frontend** stack, **after** `typo3/cms-frontend/site` (it needs the resolved site/language context) and after both auth middlewares — `typo3/cms-frontend/backend-user-authentication` and `typo3/cms-frontend/authentication` — and **before** `typo3/cms-frontend/page-resolver`.
+The dispatcher middleware runs in the **frontend** stack, **after** `typo3/cms-frontend/site` (it needs the resolved site/language context) and after both auth middlewares (`typo3/cms-frontend/backend-user-authentication` and `typo3/cms-frontend/authentication`) and **before** `typo3/cms-frontend/page-resolver`.
 
 This default covers every built-in [authenticator](usage/authentication.md): the `frontend.user` / `backend.user` context aspects and the request token in the `SecurityAspect` (provided by the core request-token middleware, which runs even earlier) are all populated before the dispatcher's access checks.
 
 > [!NOTE]
-> A purely public or Bearer-only setup needs neither auth middleware. For a marginally earlier short-circuit — as long as no route uses the FE/BE-user authenticators — disable the dispatcher's own middleware (`konradmichalik/typo3-routing/dispatcher`) in your `Configuration/RequestMiddlewares.php` and re-register it under a new identifier with only `'after' => ['typo3/cms-frontend/site']`. Redefining `after` on the existing identifier does not work: TYPO3 merges middleware definitions recursively, so the original auth-middleware constraints would still apply alongside whatever you add.
+> A purely public or Bearer-only setup needs neither auth middleware. For a marginally earlier short-circuit (as long as no route uses the FE/BE-user authenticators) disable the dispatcher's own middleware (`konradmichalik/typo3-routing/dispatcher`) in your `Configuration/RequestMiddlewares.php` and re-register it under a new identifier with only `'after' => ['typo3/cms-frontend/site']`. Redefining `after` on the existing identifier does not work: TYPO3 merges middleware definitions recursively, so the original auth-middleware constraints would still apply alongside whatever you add.

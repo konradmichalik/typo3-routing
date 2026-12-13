@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Route groups
+
 # Route groups
 
 ```php
@@ -5,7 +7,7 @@
 final class CourseController implements RouteControllerInterface { /* … */ }
 ```
 
-Placing `#[Route]` on the **controller class** turns it into a prefix shared by every method route — handy for grouping related endpoints, or for versioning an API across `/api/v1` and `/api/v2`. At most one class-level `#[Route]` is allowed.
+Placing `#[Route]` on the **controller class** turns it into a prefix shared by every method route: handy for grouping related endpoints, or for versioning an API across `/api/v1` and `/api/v2`. At most one class-level `#[Route]` is allowed.
 
 ```php
 use KonradMichalik\Typo3Routing\Attribute\Route;
@@ -46,15 +48,15 @@ Not every [`#[Route]` parameter](../reference/route-attribute.md) inherits the s
 | `defaults`     | **Merged** with method defaults; the method wins per key.                                     |
 | `description`  | Used as the **default** for methods that do not set their own `description`; a method `description` wins. |
 | `caseInsensitive` | Used as the **default** for methods that do not set their own value; a method can opt back out with `false`. |
-| `methods`      | **Ignored** at class level — the method default (`['GET']`) is indistinguishable from "unset". |
-| `schemes`, `host` | **Not inherited** — same rule as `methods`.                                                |
-| `exclusive`    | **Class-level only** — a value on a method-level `#[Route]` is a build-time error.             |
+| `methods`      | **Ignored** at class level: the method default (`['GET']`) is indistinguishable from "unset". |
+| `schemes`, `host` | **Not inherited**: same rule as `methods`.                                                |
+| `exclusive`    | **Class-level only**: a value on a method-level `#[Route]` is a build-time error.             |
 
 The three in the middle are the ones worth remembering: `methods`, `schemes` and `host` are never inherited, because a class-level value could not be told apart from an unset one, and silently applying `['GET']` (or an HTTPS-only constraint) to every method in a controller would be the wrong default.
 
 ## Exclusive class-level claim
 
-A controller class can claim its own prefix exclusively, without touching extension configuration: `#[Route(path: '/api/reports', exclusive: true)]` on the class claims `/api/reports` — a request whose path is nested under it and matches none of the class's own routes gets a JSON `404`, scoped to that one class instead of a global setting (see [Exclusive path prefixes](../configuration.md#exclusive-path-prefixes) for the extension-configuration equivalent). The claim is bound to that path segment: a sibling path that merely starts with the same characters (e.g. `/api/reports-archive`) is unaffected, unlike a hand-written `exclusivePrefixes` entry, where the operator is responsible for a trailing `/` if that boundary matters. It only takes effect on the class-level `#[Route]`; setting it on a method route is a build-time error, and a class path with no static prefix beyond the root (e.g. one starting with a placeholder, or one that is empty or just `/`) is rejected at build time too, since it would otherwise claim every unmatched path site-wide.
+A controller class can claim its own prefix exclusively, without touching extension configuration: `#[Route(path: '/api/reports', exclusive: true)]` on the class claims `/api/reports`; a request whose path is nested under it and matches none of the class's own routes gets a JSON `404`, scoped to that one class instead of a global setting (see [Exclusive path prefixes](../configuration.md#exclusive-path-prefixes) for the extension-configuration equivalent). The claim is bound to that path segment: a sibling path that merely starts with the same characters (e.g. `/api/reports-archive`) is unaffected, unlike a hand-written `exclusivePrefixes` entry, where the operator is responsible for a trailing `/` if that boundary matters. It only takes effect on the class-level `#[Route]`; setting it on a method route is a build-time error, and a class path with no static prefix beyond the root (e.g. one starting with a placeholder, or one that is empty or just `/`) is rejected at build time too, since it would otherwise claim every unmatched path site-wide.
 
 > [!NOTE]
 > A class combining `exclusive: true` with [`caseInsensitive: true`](path-tolerance.md#case-insensitive-paths) claims only the path's declared casing today: `/api/reports/unknown` gets the JSON `404`, but `/API/REPORTS/unknown` falls through to page rendering instead. Known limitation, not yet implemented.
@@ -63,13 +65,13 @@ A controller class can claim its own prefix exclusively, without touching extens
 
 Route discovery reflects the concrete controller's public methods, including ones inherited from a parent class, so an abstract base controller can declare the route methods once while each concrete subclass supplies only its own class-level prefix.
 
-A method path of `''` (e.g. `#[Route(path: '', name: 'course_list')]` above) needs the class-level prefix to resolve to something non-empty. Without a class prefix, `path` would resolve to the empty string, which Symfony silently normalizes to `/` — claiming the site's root ahead of TYPO3's own page rendering. The compiler pass rejects this at build time.
+A method path of `''` (e.g. `#[Route(path: '', name: 'course_list')]` above) needs the class-level prefix to resolve to something non-empty. Without a class prefix, `path` would resolve to the empty string, which Symfony silently normalizes to `/`: claiming the site's root ahead of TYPO3's own page rendering. The compiler pass rejects this at build time.
 
 PHP does not carry method attributes onto an override, so overriding an inherited route method without repeating its `#[Route]` silently removes that route, and repeating `#[Route]` while dropping a modifier such as `#[Authenticate]` silently removes only that modifier. Both are caught at build time with a warning naming the overriding method and the parent method it overrides; a controller that ends up with no route at all (for example because every inherited route method was overridden this way) is warned about separately.
 
 ## What else can sit on the class
 
-Of the [opt-in feature attributes](../background/route-features.md), [`#[Cors]`](cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](authentication.md#class-level-authenticate) are inheritable in the same way — a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design — a cache policy that silently extends to every method added later is not a safe default.
+Of the [opt-in feature attributes](../background/route-features.md), [`#[Cors]`](cors.md#per-route-overrides-with-cors), [`#[RateLimit]`](rate-limiting.md#class-level-ratelimit) and [`#[Authenticate]`](authentication.md#class-level-authenticate) are inheritable in the same way: a method's own attribute always wins entirely over the class-level fallback. `#[Cache]` and `#[RequireRequestToken]` are method-only by design: a cache policy that silently extends to every method added later is not a safe default.
 
 ## Sharing route definitions through a base class
 

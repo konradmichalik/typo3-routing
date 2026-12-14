@@ -18,8 +18,6 @@ This extension lets you register **frontend endpoints via PHP attributes** on co
 
 The frontend has no equivalent to the backend-only [`Configuration/Backend/AjaxRoutes.php`](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/ApiOverview/Backend/Ajax.html); closing that gap is where this extension started, though a `#[Route]` today carries considerably more than a path-to-controller mapping.
 
-The goal is a familiar, Symfony-Routing-like developer experience: declare a frontend endpoint with a single `#[Route]` attribute instead of wiring a custom middleware and duplicating the path across PHP and JavaScript.
-
 ## ✨ Features
 
 - [**Attribute routing**](docs/reference/route-attribute.md): declare an endpoint with `#[Route]` on a controller method, grouped by a class-level prefix if needed
@@ -72,23 +70,7 @@ final readonly class CourseSearchController implements RouteControllerInterface
 
 That's it: `GET /api/course-search/count` now returns your JSON.
 
-Everything else is opt-in on top of that. A route can take typed arguments, validate input, cache its response, and throttle clients, all declared with attributes, while the controller stays plain:
-
-```php
-use Symfony\Component\Routing\Requirement\Requirement;
-
-#[Route(path: '/api/courses/{id}', name: 'course_show', requirements: ['id' => Requirement::DIGITS])]
-#[Cache(lifetime: 3600, tags: ['tx_courses_domain_model_course'])]
-#[RateLimit(limit: 60, interval: '1 minute')]
-public function show(int $id, int $page = 1): ResponseInterface
-{
-    // $id  ← path placeholder, cast to int (404 if not digits)
-    // $page ← ?page=… query param, defaults to 1
-    return new JsonResponse(/* … */);
-}
-```
-
-See [The `#[Route]` attribute](docs/reference/route-attribute.md) for the full reference and [Typed controller arguments](docs/usage/arguments.md) for how the signature is fed.
+Everything else is opt-in on top of that: typed arguments, input validation, response caching and rate limiting, all declared with attributes while the controller stays plain. See [The `#[Route]` attribute](docs/reference/route-attribute.md) for the full reference and [Typed controller arguments](docs/usage/arguments.md) for how the signature is fed.
 
 ## 🔗 Related
 

@@ -9,11 +9,13 @@ How to declare routes and add the behaviour an endpoint needs, one task per page
 | [Renaming and deprecating a route](usage/route-lifecycle.md) | `legacyPaths` for an old path after a rename, `#[DeprecatedRoute]` with its standard headers |
 | [Error responses from controllers](usage/error-responses.md) | `HttpProblemException` for expected failures, automatic JSON errors for `JsonResponse` routes |
 | [Route groups](usage/route-groups.md) | A class-level `#[Route]` as a shared prefix, which parameters inherit from it, and sharing route definitions through a base class |
-| [Typed controller arguments](usage/arguments.md) | Type coercion, backed enums, Extbase entity binding, variadics, uploaded files, and overriding the source with `#[Param]` |
+| [Typed controller arguments](usage/arguments.md) | Type coercion, backed enums, Extbase entity binding, variadics and uploaded files |
+| [Overriding the source with `#[Param]`](usage/param-attribute.md) | Another lookup key, a pinned source, a requirement next to the parameter, a description, and `min`/`max` value constraints |
 | [URL generation](usage/url-generation.md) | `routing:uri` / `routing:uris` Fluid ViewHelpers and the PHP generator, so a path is never duplicated |
 | [List/detail endpoints for database records](usage/records.md) | A recipe combining the above for exposing a table, and why that stays a recipe rather than a feature |
 | [Migrating an existing endpoint](usage/migrating-an-endpoint.md) | Moving a PSR-15 middleware, an `eID` script or a `typeNum` page to a `#[Route]`, with before and after code |
-| [Authentication & CSRF](usage/authentication.md) | `#[Authenticate]` with a bearer token, an FE user or a BE user, and `#[RequireRequestToken]` on state-changing calls |
+| [Authentication & CSRF](usage/authentication.md) | `#[Authenticate]` with a bearer token, an FE user or a BE user, class-level defaults and custom authenticators |
+| [CSRF request token](usage/request-token.md) | `#[RequireRequestToken]` on state-changing calls and issuing the token with a ViewHelper |
 | [Caching](usage/caching.md) | `#[Cache]` for successful `GET` responses, invalidation by tag, write route or lifetime, ETags |
 | [Rate limiting](usage/rate-limiting.md) | `#[RateLimit]` per client IP or per logged-in user, and its storage backend |
 | [CORS](usage/cors.md) | Cross-origin browser access, globally or per route with `#[Cors]` |

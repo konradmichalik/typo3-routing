@@ -64,7 +64,7 @@ final readonly class RouteInvoker
      *
      * Authentication is checked against the credentials the calling request carries. Rate limiting
      * being absent means a consumer re-exposing these routes owns abuse control on its own transport.
-     * See docs/extending.md for the full contract and its BC promise.
+     * See docs/extending/route-invoker.md for the full contract and docs/extending.md for the BC promise.
      *
      * @param array<string, mixed> $input values keyed by the argument's wire name (see RouteRegistry::getArguments())
      *
@@ -114,7 +114,7 @@ final readonly class RouteInvoker
         }
 
         // 3. Authentication (401) against the calling request's credentials, before any input check.
-        //    No request-token check: there is no browser to forge one (docs/extending.md).
+        //    No request-token check: there is no browser to forge one (docs/extending/route-invoker.md).
         $denied = $this->accessGuard->enforceAuthentication($match, $synthetic);
         if (null !== $denied) {
             return $denied;

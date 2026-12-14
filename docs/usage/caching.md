@@ -99,7 +99,7 @@ public function create(string $title): JsonResponse
 - It is a separate attribute rather than an option of `#[Cache]`, so it combines freely with `#[Authenticate]` (which disables `#[Cache]` on the same route).
 - Anyone who can call the route can empty the tagged cache, as often as they like. Protect a write route with `#[Authenticate]` or at least a `#[RateLimit]`.
 - It applies to every method the route answers. A route that also answers `GET` or `HEAD` (or any method) raises a build-time warning: crawlers and browsers send those freely, so every visitor could empty the cache. Restrict the route's `methods` to the writing ones.
-- [`RouteInvoker`](../extending.md#invoking-a-route-without-an-http-request) flushes the tags as well, because the write happened regardless of the transport. An instance built by hand without the optional `CacheInvalidator` skips the flush.
+- [`RouteInvoker`](../extending/route-invoker.md) flushes the tags as well, because the write happened regardless of the transport. An instance built by hand without the optional `CacheInvalidator` skips the flush.
 - `routing:debug <name>` lists the tags under "Invalidates cache".
 
 ## ETag / conditional GET

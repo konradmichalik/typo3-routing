@@ -52,7 +52,7 @@ Two consequences follow directly from where that boundary sits:
 | 6 | [Rate limit](../usage/rate-limiting.md) | `429` with `Retry-After` |
 | 7 | [Access control](../usage/authentication.md): authentication, then the CSRF request token | `401` / `403` |
 | 8 | Request body shape (malformed JSON / unsupported content type) | `400` / `415` |
-| 9 | [Query/body requirements](../reference/route-attribute.md#requirements): path requirements were already enforced by the matcher | `400` |
+| 9 | [Query/body requirements](../reference/route-requirements.md): path requirements were already enforced by the matcher | `400` |
 | 10 | Dispatch: resolve the [typed arguments](../usage/arguments.md) and invoke the controller, [response cache](../usage/caching.md) permitting | `400` for an unresolvable argument, `404` for a missing entity, `500` for any other exception on a route that [opted into automatic JSON errors](../usage/error-responses.md#automatic-json-errors-for-jsonresponse-routes) |
 
 Several ordering decisions in there are deliberate rather than incidental:

@@ -21,7 +21,7 @@ On a class, `#[Authenticate]`, `#[Cors]`, `#[RateLimit]` and `#[DeprecatedRoute]
 
 ## `#[Param]`
 
-Overrides how one controller argument is read. Usage: [Overriding the source with `#[Param]`](../usage/arguments.md#overriding-the-source-with-param).
+Overrides how one controller argument is read. Usage: [Overriding the source with `#[Param]`](../usage/param-attribute.md).
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Requires a credential, checked by a registered authenticator service before the 
 
 ## `#[RequireRequestToken]`
 
-Verifies TYPO3's request token on `POST`, `PUT`, `PATCH` and `DELETE` requests. Usage: [`#[RequireRequestToken]` (CSRF)](../usage/authentication.md#requirerequesttoken-csrf).
+Verifies TYPO3's request token on `POST`, `PUT`, `PATCH` and `DELETE` requests. Usage: [`#[RequireRequestToken]` (CSRF)](../usage/request-token.md).
 
 | Parameter | Type | Default | Meaning |
 | --- | --- | --- | --- |

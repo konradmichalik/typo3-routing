@@ -15,7 +15,7 @@ namespace KonradMichalik\Typo3Routing\Tests\Unit\Middleware;
 
 use KonradMichalik\RoutingTest\Controller\ExampleController;
 use KonradMichalik\Ttt\Assertion\JsonAssertions;
-use KonradMichalik\Ttt\Attribute\WithEnvironment;
+use KonradMichalik\Ttt\Attribute\{WithEnvironment, WithExtensionConfiguration};
 use KonradMichalik\Ttt\Http\RequestBuilder;
 use KonradMichalik\Typo3Routing\Authentication\AccessGuard;
 use KonradMichalik\Typo3Routing\Cache\{CacheBypassGuard, CacheInvalidator, ResponseCacheManager};
@@ -48,6 +48,7 @@ use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(RouteDispatcher::class)]
+#[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => '/api/', 'trailingSlash' => '1'])]
 final class RouteDispatcherTest extends TestCase
 {
     use CreatesResponseCacheManager;
@@ -89,9 +90,10 @@ final class RouteDispatcherTest extends TestCase
      * gate opens for the differently-cased path, and the matcher's fallback then dispatches it.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function dispatchesAnOptedInRouteThroughTheDerivedGateRegardlessOfCase(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('', $this->registry());
+        $dispatcher = $this->dispatcher(registry: $this->registry());
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/API/Loose'),
@@ -103,9 +105,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function aDifferentlyCasedPathOfARouteThatDidNotOptInStillFallsThroughToThePage(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('', $this->registry());
+        $dispatcher = $this->dispatcher(registry: $this->registry());
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/API/Count'),
@@ -122,9 +125,10 @@ final class RouteDispatcherTest extends TestCase
      * the matcher (as in a default installation).
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function dispatchesARouteDeclaredWithATrailingSlashWhenTheRequestOmitsIt(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('', $this->registry());
+        $dispatcher = $this->dispatcher(registry: $this->registry());
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/api/slashed'),
@@ -136,17 +140,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com'], 'exclusivePrefixes' => ''])]
     public function answersACorsPreflightForARouteDeclaredWithATrailingSlashWhenTheRequestOmitsIt(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        // Path-less get() feeds CorsHandler; every keyed call yields '' — no prefix is claimed exclusively.
-        $extensionConfiguration->method('get')->willReturnCallback(
-            static fn (string $extension, string $path = ''): mixed => '' === $path
-                ? ['cors' => ['allowedOrigins' => 'https://app.example.com']]
-                : '',
-        );
-
-        $dispatcher = $this->dispatcherWith(new CorsHandler($extensionConfiguration), $extensionConfiguration, null, $this->registry());
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/slashed')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'GET');
@@ -220,9 +217,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => '/api/, /va/'])]
     public function matchesPathUnderAnyCommaSeparatedPrefix(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('/api/, /va/');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/va/count'),
@@ -234,10 +232,11 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => '/api/, /va/'])]
     public function fallsThroughForPathOutsideEveryCommaSeparatedPrefix(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('/api/, /va/');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/some/page'), $this->handler($sentinel));
 
@@ -248,9 +247,10 @@ final class RouteDispatcherTest extends TestCase
      * The gate needs no configuration at all: it is derived from the registered route paths.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function dispatchesMatchingRouteWithoutAnyExclusivePrefixConfigured(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/api/count'),
@@ -262,10 +262,11 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function fallsThroughInsteadOfNotFoundWhenNothingIsClaimedExclusively(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/some/page'), $this->handler($sentinel));
 
@@ -280,7 +281,7 @@ final class RouteDispatcherTest extends TestCase
     public function fallsThroughForUnmatchedPathInsideADerivedButNotExclusivePrefix(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('/api/');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/va/count/extra'), $this->handler($sentinel));
 
@@ -292,10 +293,11 @@ final class RouteDispatcherTest extends TestCase
      * `exclusivePrefixes` extension configuration is set here at all.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function returnsNotFoundForAnUnmatchedPathUnderAClassExclusivePrefix(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/api/exclusive/unknown'), $this->handler($sentinel));
 
@@ -304,9 +306,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function stillDispatchesTheMatchingRouteUnderAClassExclusivePrefix(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/api/exclusive/known'),
@@ -323,10 +326,11 @@ final class RouteDispatcherTest extends TestCase
      * characters as the claimed prefix is not the class's business and must stay a page request.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function fallsThroughForASiblingPathSharingOnlyTheLeadingCharactersOfAClassExclusivePrefix(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/api/exclusive-other/thing'), $this->handler($sentinel));
 
@@ -337,10 +341,11 @@ final class RouteDispatcherTest extends TestCase
      * Nothing registered and nothing claimed: the gate rejects every path before the matcher is built.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function fallsThroughImmediatelyWhenNoRoutesAreRegistered(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('', new RouteRegistry([], new ServiceLocator([])));
+        $dispatcher = $this->dispatcher(registry: new RouteRegistry([], new ServiceLocator([])));
 
         $response = $dispatcher->process($this->request('GET', 'https://example.com/api/count'), $this->handler($sentinel));
 
@@ -348,9 +353,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function stillReturnsMethodNotAllowedWithoutAnyExclusivePrefixConfigured(): void
     {
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
 
         $response = $dispatcher->process(
             $this->request('GET', 'https://example.com/api/submit'),
@@ -825,6 +831,7 @@ final class RouteDispatcherTest extends TestCase
     #[Test]
     public function fallsBackToDefaultPrefixWhenExtensionConfigurationThrows(): void
     {
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured'));
 
@@ -1023,9 +1030,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function decoratesResponseWithAllowOriginForAllowedOrigin(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('GET', 'https://example.com/api/count')->withHeader('Origin', 'https://app.example.com');
 
         $response = $dispatcher->process($request, $this->handler(new Response('php://temp', 200)));
@@ -1036,9 +1044,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => '*']])]
     public function echoesWildcardOriginWhenConfigured(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => '*']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('GET', 'https://example.com/api/count')->withHeader('Origin', 'https://anywhere.example');
 
         $response = $dispatcher->process($request, $this->handler(new Response('php://temp', 200)));
@@ -1047,9 +1056,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function omitsAllowOriginForDisallowedOrigin(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('GET', 'https://example.com/api/count')->withHeader('Origin', 'https://evil.example');
 
         $response = $dispatcher->process($request, $this->handler(new Response('php://temp', 200)));
@@ -1058,9 +1068,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function answersPreflightWith204AndCorsHeaders(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/submit')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'POST');
@@ -1075,9 +1086,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function answersPreflightForRouteThatExplicitlyAllowsOptions(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/optionated')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'GET');
@@ -1090,9 +1102,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightForUnknownPathFallsThroughToNotFound(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/missing')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'GET');
@@ -1110,9 +1123,10 @@ final class RouteDispatcherTest extends TestCase
     #[WithEnvironment(context: 'Production')]
     #[TestWith(['GET'])]
     #[TestWith(['POST'])]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightForAnEnvHiddenRouteAnswersLikeAnUnknownPath(string $intendedMethod): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $preflight = fn (string $path): ResponseInterface => $dispatcher->process(
             $this->request('OPTIONS', 'https://example.com'.$path)
                 ->withHeader('Origin', 'https://app.example.com')
@@ -1136,9 +1150,10 @@ final class RouteDispatcherTest extends TestCase
     #[WithEnvironment(context: 'Production')]
     #[TestWith(['DELETE'])]
     #[TestWith(['POST'])]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightForAVisibleRouteSharingThePathWithAHiddenOneOnlyAdvertisesItsOwnMethods(string $intendedMethod): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/shared-env')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', $intendedMethod);
@@ -1175,10 +1190,11 @@ final class RouteDispatcherTest extends TestCase
 
     #[Test]
     #[WithEnvironment(context: 'Production')]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
     public function preflightForAnEnvHiddenRouteFallsThroughToThePageWhenNothingIsClaimedExclusively(): void
     {
         $sentinel = new Response('php://temp', 418);
-        $dispatcher = $this->dispatcherWithExclusivePrefixes('');
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/dev')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'GET');
@@ -1200,9 +1216,10 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://admin.example.com']])]
     public function routeOwnCorsOverrideIgnoresAGloballyAllowedOriginNotInItsOwnList(): void
     {
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://admin.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('GET', 'https://example.com/api/cors-override')->withHeader('Origin', 'https://admin.example.com');
 
         $response = $dispatcher->process($request, $this->handler(new Response('php://temp', 200)));
@@ -1228,10 +1245,11 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightFallsBackToTheGlobalPolicyWhenTheIntendedMethodMatchesNoRoute(): void
     {
         // "submit" only accepts POST; a preflight for GET can't resolve a specific route or override.
-        $dispatcher = $this->dispatcherWithCors(['allowedOrigins' => 'https://app.example.com']);
+        $dispatcher = $this->dispatcher();
         $request = $this->request('OPTIONS', 'https://example.com/api/submit')
             ->withHeader('Origin', 'https://app.example.com')
             ->withHeader('Access-Control-Request-Method', 'GET');
@@ -1460,45 +1478,16 @@ final class RouteDispatcherTest extends TestCase
         return $this->dispatcher($context)->process($request, $this->handler($fallThrough ?? new Response('php://temp', 200)));
     }
 
-    private function dispatcher(?Context $context = null): RouteDispatcher
+    private function dispatcher(?Context $context = null, ?RouteRegistry $registry = null): RouteDispatcher
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('/api/');
-
-        return $this->dispatcherWith(new CorsHandler($extensionConfiguration), $extensionConfiguration, $context);
-    }
-
-    private function dispatcherWithExclusivePrefixes(string $prefixes, ?RouteRegistry $registry = null): RouteDispatcher
-    {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn($prefixes);
-
-        return $this->dispatcherWith(new CorsHandler($extensionConfiguration), $extensionConfiguration, null, $registry);
-    }
-
-    /**
-     * @param array<string, mixed> $cors
-     */
-    private function dispatcherWithCors(array $cors, ?Context $context = null): RouteDispatcher
-    {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        // The path-less get() feeds CorsHandler the full config; the get(..., 'exclusivePrefixes') call resolves the claim.
-        $extensionConfiguration->method('get')->willReturnCallback(
-            static fn (string $extension, string $path = ''): mixed => '' === $path ? ['cors' => $cors] : '/api/',
-        );
-
-        return $this->dispatcherWith(new CorsHandler($extensionConfiguration), $extensionConfiguration, $context);
-    }
-
-    private function dispatcherWith(CorsHandler $cors, ExtensionConfiguration $extensionConfiguration, ?Context $context = null, ?RouteRegistry $registry = null): RouteDispatcher
-    {
+        $extensionConfiguration = new ExtensionConfiguration();
         $registry ??= $this->registry();
         $context ??= new Context();
         $accessGuard = new AccessGuard($registry, $context);
 
         $matcher = new RouteMatcher($registry, $extensionConfiguration, $this->siteLanguageScope());
 
-        return new RouteDispatcher($registry, new SiteBasePathResolver(), $this->dispatcherServices($registry, $matcher, $cors, $context, $accessGuard), $extensionConfiguration);
+        return new RouteDispatcher($registry, new SiteBasePathResolver(), $this->dispatcherServices($registry, $matcher, new CorsHandler($extensionConfiguration), $context, $accessGuard), $extensionConfiguration);
     }
 
     /**

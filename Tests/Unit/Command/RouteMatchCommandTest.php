@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Command;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Typo3Routing\Command\RouteMatchCommand;
 use KonradMichalik\Typo3Routing\Routing\{RouteMatcher, RouteRegistry, SiteLanguageScope};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -29,6 +30,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(RouteMatchCommand::class)]
+#[WithExtensionConfiguration('typo3_routing', ['trailingSlash' => '1'])]
 final class RouteMatchCommandTest extends TestCase
 {
     #[Test]
@@ -245,10 +247,7 @@ final class RouteMatchCommandTest extends TestCase
 
     private function tester(): CommandTester
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
-        return new CommandTester(new RouteMatchCommand(new RouteMatcher($this->registry(), $extensionConfiguration, new SiteLanguageScope($this->createMock(SiteFinder::class), $this->createMock(LogManager::class)))));
+        return new CommandTester(new RouteMatchCommand(new RouteMatcher($this->registry(), new ExtensionConfiguration(), new SiteLanguageScope($this->createMock(SiteFinder::class), $this->createMock(LogManager::class)))));
     }
 
     private function registry(): RouteRegistry

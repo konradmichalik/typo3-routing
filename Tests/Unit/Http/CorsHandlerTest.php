@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Http;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Ttt\Http\Requests;
 use KonradMichalik\Typo3Routing\Http\CorsHandler;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -35,9 +36,10 @@ use const E_USER_WARNING;
 final class CorsHandlerTest extends TestCase
 {
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function isDisabledWhenNoOriginsAreConfigured(): void
     {
-        $handler = $this->handler([]);
+        $handler = $this->handler();
 
         self::assertFalse($handler->isEnabled());
         // A disabled handler never touches the response.
@@ -47,14 +49,16 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function isEnabledOnceAnOriginIsConfigured(): void
     {
-        self::assertTrue($this->handler(['allowedOrigins' => 'https://app.example.com'])->isEnabled());
+        self::assertTrue($this->handler()->isEnabled());
     }
 
     #[Test]
     public function staysDisabledWhenExtensionConfigurationThrows(): void
     {
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured'));
 
@@ -62,9 +66,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com, https://admin.example.com']])]
     public function decorateEchoesAllowedOriginAndVary(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com, https://admin.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://admin.example.com'));
 
@@ -73,9 +78,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => '*']])]
     public function decorateReturnsWildcardWithoutCredentials(): void
     {
-        $handler = $this->handler(['allowedOrigins' => '*']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://anywhere.example'));
 
@@ -84,6 +90,7 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => '*', 'allowCredentials' => '1']])]
     public function wildcardIgnoresCredentialsAndWarns(): void
     {
         // Reflecting arbitrary origins with credentials would let any website read authenticated
@@ -96,7 +103,7 @@ final class CorsHandlerTest extends TestCase
         }, E_USER_WARNING);
 
         try {
-            $handler = $this->handler(['allowedOrigins' => '*', 'allowCredentials' => '1']);
+            $handler = $this->handler();
         } finally {
             restore_error_handler();
         }
@@ -110,9 +117,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com', 'allowCredentials' => '1']])]
     public function explicitOriginsStillAllowCredentials(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com', 'allowCredentials' => '1']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://app.example.com'));
 
@@ -121,9 +129,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function decorateVariesByOriginButGrantsNothingToADisallowedOrigin(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://evil.example'));
 
@@ -133,9 +142,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function decorateVariesByOriginWhenTheRequestCarriesNoOrigin(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), Requests::get('https://example.com/api/count')->build());
 
@@ -144,9 +154,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function decorateAddsVaryOriginOnlyOnceForAnAllowedOrigin(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200, ['Vary' => 'Accept']), $this->request('https://app.example.com'));
 
@@ -154,9 +165,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightVariesByOriginButGrantsNothingToADisallowedOrigin(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->preflightResponse(['GET'], $this->request('https://evil.example'));
 
@@ -165,9 +177,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => '*']])]
     public function wildcardPreflightDoesNotVaryByOrigin(): void
     {
-        $handler = $this->handler(['allowedOrigins' => '*']);
+        $handler = $this->handler();
 
         $response = $handler->preflightResponse(['GET'], $this->request('https://anywhere.example'));
 
@@ -176,9 +189,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com', 'exposeHeaders' => 'X-Total-Count, Link']])]
     public function decorateAddsExposedHeadersWhenConfigured(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com', 'exposeHeaders' => 'X-Total-Count, Link']);
+        $handler = $this->handler();
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://app.example.com'));
 
@@ -186,9 +200,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com', 'maxAge' => '600']])]
     public function preflightReturnsAllowedMethodsHeadersAndMaxAge(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com', 'maxAge' => '600']);
+        $handler = $this->handler();
 
         $response = $handler->preflightResponse(['GET', 'POST'], $this->request('https://app.example.com'));
 
@@ -199,9 +214,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function preflightDoesNotDuplicateOptionsMethod(): void
     {
-        $handler = $this->handler(['allowedOrigins' => 'https://app.example.com']);
+        $handler = $this->handler();
 
         $response = $handler->preflightResponse(['GET', 'OPTIONS'], $this->request('https://app.example.com'));
 
@@ -209,9 +225,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function routeOverrideEnablesCorsEvenWhenTheGlobalConfigurationIsOff(): void
     {
-        $handler = $this->handler([]);
+        $handler = $this->handler();
         $override = $this->override(['https://partner.example.org']);
 
         self::assertFalse($handler->isEnabled());
@@ -222,10 +239,11 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://admin.example.com']])]
     public function routeOverrideReplacesTheGlobalConfigurationEntirely(): void
     {
         // Global allows admin.example.com; the route override allows only partner.example.org.
-        $handler = $this->handler(['allowedOrigins' => 'https://admin.example.com']);
+        $handler = $this->handler();
         $override = $this->override(['https://partner.example.org']);
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://admin.example.com'), $override);
@@ -235,9 +253,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function routeOverrideCarriesItsOwnCredentialsAndExposedHeaders(): void
     {
-        $handler = $this->handler([]);
+        $handler = $this->handler();
         $override = $this->override(['https://partner.example.org'], allowCredentials: true, exposeHeaders: 'X-Total-Count');
 
         $response = $handler->decorate(new Response('php://temp', 200), $this->request('https://partner.example.org'), $override);
@@ -247,9 +266,10 @@ final class CorsHandlerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function preflightResponseHonoursTheRouteOverride(): void
     {
-        $handler = $this->handler([]);
+        $handler = $this->handler();
         $override = $this->override(['https://partner.example.org'], maxAge: 120);
 
         $response = $handler->preflightResponse(['GET'], $this->request('https://partner.example.org'), $override);
@@ -274,15 +294,9 @@ final class CorsHandlerTest extends TestCase
         ];
     }
 
-    /**
-     * @param array<string, mixed> $cors
-     */
-    private function handler(array $cors): CorsHandler
+    private function handler(): CorsHandler
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn(['cors' => $cors]);
-
-        return new CorsHandler($extensionConfiguration);
+        return new CorsHandler(new ExtensionConfiguration());
     }
 
     private function request(string $origin): ServerRequest

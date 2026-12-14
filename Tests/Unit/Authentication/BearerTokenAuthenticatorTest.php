@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Authentication;
 
-use KonradMichalik\Ttt\Attribute\WithEnvVar;
+use KonradMichalik\Ttt\Attribute\{WithEnvVar, WithExtensionConfiguration};
 use KonradMichalik\Ttt\Http\Requests;
 use KonradMichalik\Typo3Routing\Authentication\BearerTokenAuthenticator;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -28,6 +28,7 @@ use TYPO3\CMS\Core\Http\ServerRequest;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(BearerTokenAuthenticator::class)]
+#[WithExtensionConfiguration('typo3_routing', ['bearerTokenEnvName' => ''])]
 final class BearerTokenAuthenticatorTest extends TestCase
 {
     private const ENV_NAME = 'ROUTING_TEST_BEARER';
@@ -91,27 +92,26 @@ final class BearerTokenAuthenticatorTest extends TestCase
 
     #[Test]
     #[WithEnvVar(self::ENV_NAME, 'configured-token')]
+    #[WithExtensionConfiguration('typo3_routing', ['bearerTokenEnvName' => self::ENV_NAME])]
     public function fallsBackToTheConfiguredEnvNameWhenNoOptionGiven(): void
     {
-        self::assertTrue($this->authenticator(self::ENV_NAME)->authenticate($this->request('Bearer configured-token')));
+        self::assertTrue($this->authenticator()->authenticate($this->request('Bearer configured-token')));
     }
 
     #[Test]
     #[WithEnvVar('ROUTING_BEARER_TOKEN', 'default-token')]
     public function fallsBackToTheDefaultEnvNameWhenConfigurationThrows(): void
     {
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured'));
 
         self::assertTrue((new BearerTokenAuthenticator($extensionConfiguration))->authenticate($this->request('Bearer default-token')));
     }
 
-    private function authenticator(string $configuredEnvName = ''): BearerTokenAuthenticator
+    private function authenticator(): BearerTokenAuthenticator
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn($configuredEnvName);
-
-        return new BearerTokenAuthenticator($extensionConfiguration);
+        return new BearerTokenAuthenticator(new ExtensionConfiguration());
     }
 
     private function request(?string $authorization = null): ServerRequest

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Middleware;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Typo3Routing\Authentication\AccessGuard;
 use KonradMichalik\Typo3Routing\Cache\{CacheBypassGuard, CacheInvalidator, ResponseCacheManager};
 use KonradMichalik\Typo3Routing\Http\{CorsHandler, CorsPreflightResolver, DeprecationHeaders, RouteUrlGenerator, SiteBasePathResolver};
@@ -50,10 +51,11 @@ final class DispatcherServicesTest extends TestCase
      * dispatcher in production, and most of these classes are final and cannot be mocked anyway.
      */
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['trailingSlash' => '1'])]
     public function eachAccessorReturnsTheServiceItWasWiredWith(): void
     {
         $registry = new RouteRegistry([], new ServiceLocator([]));
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
+        $extensionConfiguration = new ExtensionConfiguration();
         $context = new Context();
 
         $matcher = new RouteMatcher($registry, $extensionConfiguration, new SiteLanguageScope($this->createMock(SiteFinder::class), $this->createMock(LogManager::class)));

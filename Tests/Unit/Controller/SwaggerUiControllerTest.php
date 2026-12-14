@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Controller;
 
 use KonradMichalik\Ttt\Assertion\JsonAssertions;
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Ttt\Http\Requests;
 use KonradMichalik\Typo3Routing\Controller\SwaggerUiController;
 use KonradMichalik\Typo3Routing\Http\{HttpProblemException, RouteUrlGenerator, SiteBasePathResolver};
@@ -34,14 +35,16 @@ use TYPO3\CMS\Core\Site\Entity\SiteInterface;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(SwaggerUiController::class)]
+#[WithExtensionConfiguration('typo3_routing', ['swaggerUi' => '1'])]
 final class SwaggerUiControllerTest extends TestCase
 {
     use JsonAssertions;
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['swaggerUi' => '0'])]
     public function openApiJsonThrowsA404ProblemWhenTheFlagIsDisabled(): void
     {
-        $controller = $this->controller('0');
+        $controller = $this->controller();
 
         $this->expectException(HttpProblemException::class);
 
@@ -57,6 +60,7 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function openApiJsonThrowsA404ProblemWhenTheExtensionIsNotConfigured(): void
     {
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured'));
         $controller = new SwaggerUiController($this->generator(), $this->urlGenerator(), $extensionConfiguration, new SiteBasePathResolver());
@@ -69,7 +73,7 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function openApiJsonOmitsServersForARootMountedSite(): void
     {
-        $controller = $this->controller('1');
+        $controller = $this->controller();
 
         $response = $controller->openApiJson($this->request());
 
@@ -83,7 +87,7 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function openApiJsonUsesTheSiteBaseAsServerForASubPathMountedSite(): void
     {
-        $controller = $this->controller('1');
+        $controller = $this->controller();
         $request = Requests::get('https://example.com/sub/')
             ->withSite('main', 1, ['base' => 'https://example.com/sub/'])
             ->build();
@@ -99,15 +103,11 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function openApiJsonRendersANonAsciiPathUnescaped(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturnCallback(
-            static fn (string $extension, string $key): string => 'swaggerUi' === $key ? '1' : '/api/',
-        );
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}> $routes */
         $routes = ['umlaut' => ['path' => '/api/über-uns', 'methods' => ['GET'], 'controller' => 'ctrl::umlaut', 'env' => null, 'requirements' => []]];
         $registry = new RouteRegistry($routes, new ServiceLocator([]));
         $schemas = new JsonSchemaMapper();
-        $controller = new SwaggerUiController(new OpenApiGenerator($registry, $schemas, new ResponsesBuilder($schemas)), $this->urlGenerator(), $extensionConfiguration, new SiteBasePathResolver());
+        $controller = new SwaggerUiController(new OpenApiGenerator($registry, $schemas, new ResponsesBuilder($schemas)), $this->urlGenerator(), new ExtensionConfiguration(), new SiteBasePathResolver());
 
         $response = $controller->openApiJson($this->request());
 
@@ -117,9 +117,10 @@ final class SwaggerUiControllerTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['swaggerUi' => '0'])]
     public function docsThrowsA404ProblemWhenTheFlagIsDisabled(): void
     {
-        $controller = $this->controller('0');
+        $controller = $this->controller();
 
         $this->expectException(HttpProblemException::class);
 
@@ -129,7 +130,7 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function docsRendersAnHtmlPageReferencingTheGeneratedSpecUrl(): void
     {
-        $controller = $this->controller('1');
+        $controller = $this->controller();
 
         $response = $controller->docs($this->request());
 
@@ -151,7 +152,7 @@ final class SwaggerUiControllerTest extends TestCase
     #[Test]
     public function docsHexEscapesTagsInTheSpecUrl(): void
     {
-        $controller = $this->controller('1');
+        $controller = $this->controller();
         // TYPO3's Uri percent-encodes a real site base, so the stub stands in for a future unencoded source.
         $base = self::createStub(UriInterface::class);
         $base->method('getPath')->willReturn('/</script>');
@@ -165,14 +166,9 @@ final class SwaggerUiControllerTest extends TestCase
         self::assertStringNotContainsString('/</script>/api', $html);
     }
 
-    private function controller(string $swaggerUiFlag): SwaggerUiController
+    private function controller(): SwaggerUiController
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturnCallback(
-            static fn (string $extension, string $key): string => 'swaggerUi' === $key ? $swaggerUiFlag : '/api/',
-        );
-
-        return new SwaggerUiController($this->generator(), $this->urlGenerator(), $extensionConfiguration, new SiteBasePathResolver());
+        return new SwaggerUiController($this->generator(), $this->urlGenerator(), new ExtensionConfiguration(), new SiteBasePathResolver());
     }
 
     private function urlGenerator(): RouteUrlGenerator

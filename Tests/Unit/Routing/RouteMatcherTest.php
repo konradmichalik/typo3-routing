@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Routing;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Ttt\Http\Requests;
 use KonradMichalik\Typo3Routing\Routing\{RequirementMismatchException, RouteMatcher, RouteRegistry, SiteLanguageScope};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -32,6 +33,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(RouteMatcher::class)]
+#[WithExtensionConfiguration('typo3_routing', ['trailingSlash' => '1'])]
 final class RouteMatcherTest extends TestCase
 {
     #[Test]
@@ -109,16 +111,18 @@ final class RouteMatcherTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['trailingSlash' => '0'])]
     public function theToleranceCanBeSwitchedOff(): void
     {
         $this->expectException(ResourceNotFoundException::class);
 
-        $this->matcher('0')->match('/api/count/', $this->context());
+        $this->matcher()->match('/api/count/', $this->context());
     }
 
     #[Test]
     public function anUnconfiguredExtensionKeepsTheToleranceOfTheDefaultConfiguration(): void
     {
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured', 1750000030));
 
@@ -200,12 +204,9 @@ final class RouteMatcherTest extends TestCase
     #[Test]
     public function aRegistryWithoutAnyOptedInRouteReportsTheOriginalMiss(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}> $routes */
         $routes = ['count' => ['path' => '/api/count', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []]];
-        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), $extensionConfiguration, $this->scope());
+        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), new ExtensionConfiguration(), $this->scope());
 
         $this->expectException(ResourceNotFoundException::class);
 
@@ -241,12 +242,9 @@ final class RouteMatcherTest extends TestCase
     #[Test]
     public function aNonStringDefaultOfAnOmittedPlaceholderPassesTheCaseInsensitiveRecheck(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, defaults: array<string, mixed>, caseInsensitive: bool}> $routes */
         $routes = ['pages' => ['path' => '/api/pages/{page}', 'methods' => ['GET'], 'controller' => 'ctrl::pages', 'env' => null, 'requirements' => ['page' => '\d+'], 'defaults' => ['page' => 1], 'caseInsensitive' => true]];
-        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), $extensionConfiguration, $this->scope());
+        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), new ExtensionConfiguration(), $this->scope());
 
         $match = $matcher->match('/API/Pages', $this->context());
 
@@ -296,12 +294,9 @@ final class RouteMatcherTest extends TestCase
     #[Test]
     public function aRegistryWithoutAnyLegacyPathReportsTheOriginalMiss(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}> $routes */
         $routes = ['count' => ['path' => '/api/count', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []]];
-        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), $extensionConfiguration, $this->scope());
+        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), new ExtensionConfiguration(), $this->scope());
 
         $this->expectException(ResourceNotFoundException::class);
 
@@ -408,12 +403,9 @@ final class RouteMatcherTest extends TestCase
     #[Test]
     public function aRegistryWithoutASchemeConstrainedRouteReportsTheOriginalMiss(): void
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}> $routes */
         $routes = ['count' => ['path' => '/api/count', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []]];
-        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), $extensionConfiguration, $this->scope());
+        $matcher = new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), new ExtensionConfiguration(), $this->scope());
 
         $this->expectException(ResourceNotFoundException::class);
 
@@ -495,19 +487,13 @@ final class RouteMatcherTest extends TestCase
         self::assertSame('dev', $match['_route']);
     }
 
-    private function matcher(string $trailingSlash = '1'): RouteMatcher
+    private function matcher(): RouteMatcher
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn($trailingSlash);
-
-        return new RouteMatcher($this->registry(), $extensionConfiguration, $this->scope());
+        return new RouteMatcher($this->registry(), new ExtensionConfiguration(), $this->scope());
     }
 
     private function visibilityMatcher(): RouteMatcher
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('1');
-
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, caseInsensitive?: bool, legacyPaths?: list<string>}> $routes */
         $routes = [
             'dev' => ['path' => '/api/dev', 'methods' => ['GET'], 'controller' => 'ctrl::dev', 'env' => 'Development', 'requirements' => []],
@@ -519,7 +505,7 @@ final class RouteMatcherTest extends TestCase
             'legacyVisible' => ['path' => '/api/visible', 'methods' => ['GET'], 'controller' => 'ctrl::read', 'env' => null, 'requirements' => [], 'legacyPaths' => ['/api/hidden/ABC']],
         ];
 
-        return new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), $extensionConfiguration, $this->scope());
+        return new RouteMatcher(new RouteRegistry($routes, new ServiceLocator([])), new ExtensionConfiguration(), $this->scope());
     }
 
     private function scope(): SiteLanguageScope

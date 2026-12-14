@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Command;
 
+use KonradMichalik\Ttt\Attribute\WithExtensionConfiguration;
 use KonradMichalik\Typo3Routing\Command\RouteLintCommand;
 use KonradMichalik\Typo3Routing\Routing\{RouteLinter, RouteRegistry};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
@@ -28,6 +29,7 @@ use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(RouteLintCommand::class)]
+#[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => ''])]
 final class RouteLintCommandTest extends TestCase
 {
     #[Test]
@@ -123,6 +125,7 @@ final class RouteLintCommandTest extends TestCase
             'count' => ['path' => '/api/count', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []],
         ]);
 
+        // An unconfigured real ExtensionConfiguration needs a bootstrapped TYPO3, so this case stays a mock.
         $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
         $extensionConfiguration->method('get')->willThrowException(new RuntimeException('not configured'));
 
@@ -134,16 +137,14 @@ final class RouteLintCommandTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['exclusivePrefixes' => '/mcp/'])]
     public function readsTheConfiguredExclusivePrefixesFromExtensionConfiguration(): void
     {
         $registry = $this->registry([
             'count' => ['path' => '/api/count', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []],
         ]);
 
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('/mcp/');
-
-        $tester = new CommandTester(new RouteLintCommand($registry, new RouteLinter(), $extensionConfiguration));
+        $tester = new CommandTester(new RouteLintCommand($registry, new RouteLinter(), new ExtensionConfiguration()));
         $tester->execute([]);
 
         self::assertStringContainsString('unused-exclusive-prefix', $tester->getDisplay());
@@ -152,10 +153,7 @@ final class RouteLintCommandTest extends TestCase
 
     private function tester(RouteRegistry $registry): CommandTester
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn('');
-
-        return new CommandTester(new RouteLintCommand($registry, new RouteLinter(), $extensionConfiguration));
+        return new CommandTester(new RouteLintCommand($registry, new RouteLinter(), new ExtensionConfiguration()));
     }
 
     /**

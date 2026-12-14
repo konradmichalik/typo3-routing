@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\Tests\Unit\Http;
 
-use KonradMichalik\Ttt\Attribute\WithEnvironment;
+use KonradMichalik\Ttt\Attribute\{WithEnvironment, WithExtensionConfiguration};
 use KonradMichalik\Ttt\Http\RequestBuilder;
 use KonradMichalik\Typo3Routing\Http\{CorsHandler, CorsPreflightResolver};
 use KonradMichalik\Typo3Routing\Routing\{RouteMatcher, RouteRegistry, SiteLanguageScope};
@@ -32,28 +32,32 @@ use TYPO3\CMS\Core\Site\SiteFinder;
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 #[CoversClass(CorsPreflightResolver::class)]
+#[WithExtensionConfiguration('typo3_routing', ['trailingSlash' => '1'])]
 final class CorsPreflightResolverTest extends TestCase
 {
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullWhenTheRequestIsNotAPreflight(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('GET'), '/api/public', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullWhenTheAccessControlRequestMethodHeaderIsMissing(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS'), '/api/public', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function answersThePreflightForTheTrailingSlashVariantOfARoute(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         $response = $resolver->resolve($this->request('OPTIONS', 'GET'), '/api/public/', new RequestContext());
 
@@ -62,25 +66,28 @@ final class CorsPreflightResolverTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullForAnUnknownPath(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/missing', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function returnsNullWhenTheIntendedMethodMatchesNoRouteAndGlobalCorsIsOff(): void
     {
-        $resolver = $this->resolver([]);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'DELETE'), '/api/public', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function fallsBackToGlobalPolicyWhenTheIntendedMethodMatchesNoSpecificRoute(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         $response = $resolver->resolve($this->request('OPTIONS', 'DELETE')->withHeader('Origin', 'https://app.example.com'), '/api/public', new RequestContext());
 
@@ -91,17 +98,19 @@ final class CorsPreflightResolverTest extends TestCase
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function returnsNullForAMatchedRouteWithoutAnyCorsConfigured(): void
     {
-        $resolver = $this->resolver([]);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/public', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => []])]
     public function usesTheMatchedRoutesOwnCorsOverrideEvenWhenGlobalCorsIsOff(): void
     {
-        $resolver = $this->resolver([]);
+        $resolver = $this->resolver();
 
         $response = $resolver->resolve(
             $this->request('OPTIONS', 'POST')->withHeader('Origin', 'https://partner.example.org'),
@@ -117,45 +126,45 @@ final class CorsPreflightResolverTest extends TestCase
 
     #[Test]
     #[WithEnvironment(context: 'Production')]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullForAnEnvBoundRouteOutsideItsContextLikeForAMissingPath(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/dev', new RequestContext()));
     }
 
     #[Test]
     #[WithEnvironment(context: 'Development')]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function answersThePreflightForAnEnvBoundRouteInsideItsContext(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNotNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/dev', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullForARouteBoundToAnotherSiteLikeForAMissingPath(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/site-scoped', new RequestContext()));
     }
 
     #[Test]
+    #[WithExtensionConfiguration('typo3_routing', ['cors' => ['allowedOrigins' => 'https://app.example.com']])]
     public function returnsNullForARouteBoundToAnotherLanguageLikeForAMissingPath(): void
     {
-        $resolver = $this->resolver(['allowedOrigins' => 'https://app.example.com']);
+        $resolver = $this->resolver();
 
         self::assertNull($resolver->resolve($this->request('OPTIONS', 'GET'), '/api/language-scoped', new RequestContext()));
     }
 
-    /**
-     * @param array<string, mixed> $cors
-     */
-    private function resolver(array $cors): CorsPreflightResolver
+    private function resolver(): CorsPreflightResolver
     {
-        $extensionConfiguration = $this->createMock(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn(['cors' => $cors]);
+        $extensionConfiguration = new ExtensionConfiguration();
 
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, sites?: list<string>, languages?: list<int>}> $routes */
         $routes = [

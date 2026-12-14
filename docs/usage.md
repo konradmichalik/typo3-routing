@@ -26,8 +26,18 @@ Every parameter of `#[Route]` and the other attributes is listed in [Reference](
 An endpoint takes three things, and none of them is configuration:
 
 1. The controller implements the marker interface [`RouteControllerInterface`](../Classes/Routing/RouteControllerInterface.php).
-1. It is registered as a service: autoconfiguration in your `Configuration/Services.yaml` is enough.
+1. It is registered as a service. Autoconfiguration does not discover classes by itself, so `Configuration/Services.yaml` needs a resource that covers the controller.
 1. A public method carries a [`#[Route]`](../Classes/Attribute/Route.php) attribute.
+
+```yaml
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  Vendor\MyPackage\Controller\:
+    resource: '../Classes/Controller/*'
+```
 
 ```php
 use KonradMichalik\Typo3Routing\Attribute\Route;
@@ -52,7 +62,7 @@ final readonly class CourseSearchController implements RouteControllerInterface
 Two consequences of that shape are worth stating up front, because they explain most of what follows:
 
 - **The method signature is the input contract.** A controller method declares only the parameters it needs: there is no fixed signature. Type-hint `ServerRequestInterface` to receive the request; every other parameter is resolved by name from the path, query string or body and cast to its declared type. See [Typed controller arguments](usage/arguments.md).
-- **Contradictions fail at build time, not at request time.** Duplicate route names, unsupported parameter shapes, a `defaults` entry on a non-trailing placeholder, a modifier attribute on a method without a `#[Route]`: all of these stop the container build with an explicit message.
+- **Contradictions fail at build time, not at request time.** Duplicate route names, unsupported parameter shapes, a `#[Param]` default on a non-trailing placeholder, a modifier attribute on a method without a `#[Route]`: all of these stop the container build with an explicit message.
 
 One gap in that second promise is worth knowing about if you [share route definitions through a base class](usage/route-groups.md#declare-the-route-methods-final): a method override that repeats the parent's `#[Route]` but drops a modifier it carried is not detected, because nothing in the build knows what the overridden method declared.
 

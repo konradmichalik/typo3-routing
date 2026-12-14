@@ -1,6 +1,8 @@
+[Docs](../README.md) › [Usage](../usage.md) › URL generation
+
 # URL generation
 
-Use the `routing` Fluid ViewHelper to generate URLs — no need to hardcode the path as a PHP constant and a separate JS string:
+Use the `routing` Fluid ViewHelper to generate URLs: no need to hardcode the path as a PHP constant and a separate JS string:
 
 ```html
 <a href="{routing:uri(route: 'course_search_count')}">Count</a>
@@ -18,7 +20,7 @@ With path parameters:
 {routing:uri(route: 'course_search_item', parameters: '{id: 5}')}
 ```
 
-Need several URLs in JavaScript at once? `routing:uris` renders a JSON map of the routes you name — the controlled, opt-in counterpart to the core's `TYPO3.settings.ajaxUrls` (you choose what to expose, nothing is injected globally):
+Need several URLs in JavaScript at once? `routing:uris` renders a JSON map of the routes you name, the controlled, opt-in counterpart to the core's `TYPO3.settings.ajaxUrls` (you choose what to expose, nothing is injected globally):
 
 ```html
 <script>
@@ -53,7 +55,7 @@ Use it wherever the URL leaves the page it was rendered on: mail templates, JSON
 Scheme and host come from the current request, not from the site configuration, so a site reachable under several domains keeps producing links to the one the visitor is actually on. A route that constrains [`schemes`](host-and-scope.md#schemes) or [`host`](host-and-scope.md#host) only overrides both without the flag when the current request does not already satisfy the constraint: a mismatch forces the absolute form on its own, exactly as it does for the redirect; a match generates a plain relative path like any other route.
 
 > [!NOTE]
-> Because the host is the request's, an absolute URL rendered this way is only as trustworthy as the incoming `Host` header — TYPO3's `trustedHostsPattern` is what keeps that honest. For a URL that has to outlive the request (a mail body, a stored payload), prefer the request-less form below, where the host comes from the site configuration.
+> Because the host is the request's, an absolute URL rendered this way is only as trustworthy as the incoming `Host` header: TYPO3's `trustedHostsPattern` is what keeps that honest. For a URL that has to outlive the request (a mail body, a stored payload), prefer the request-less form below, where the host comes from the site configuration.
 
 ## Without a request
 
@@ -70,7 +72,7 @@ There is no current request to read a scheme and host from in that context, so *
 $this->urlGenerator->generateForSite($site, 'course_show', ['id' => 5], absolute: true, language: $site->getLanguageById(1));
 ```
 
-A site base configured as a bare path (`base: /`) carries neither scheme nor host, so nothing can be made absolute from it — such a base can only ever yield a path.
+A site base configured as a bare path (`base: /`) carries neither scheme nor host, so nothing can be made absolute from it; such a base can only ever yield a path.
 
 ## In PHP
 
@@ -103,7 +105,7 @@ final readonly class CourseLinkProvider
 
 ## The third ViewHelper
 
-`routing:requestToken` completes the set, and generates no URL. It issues the CSRF-like request token that a route protected by [`#[RequireRequestToken]`](../features/authentication.md#requirerequesttoken-csrf) expects back on the call:
+`routing:requestToken` completes the set, and generates no URL. It issues the CSRF-like request token that a route protected by [`#[RequireRequestToken]`](request-token.md) expects back on the call:
 
 ```html
 <script>
@@ -111,4 +113,4 @@ final readonly class CourseLinkProvider
 </script>
 ```
 
-[Issuing the token](../features/authentication.md#issuing-the-token) covers the scope, the header to send it in, and the nonce cookie that rendering it emits.
+[Issuing the token](request-token.md#issuing-the-token) covers the scope, the header to send it in, and the nonce cookie that rendering it emits.

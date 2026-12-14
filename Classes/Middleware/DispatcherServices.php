@@ -48,7 +48,7 @@ use function assert;
  * as well would be a second source of truth about identity for no gain, since a `get()` of an
  * already-built service measures around a microsecond.
  *
- * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+ * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  * @license GPL-2.0-or-later

@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Background](../background.md) › Performance
+
 # Performance
 
 Dispatching a matched route costs about **0.63 ms** more than a hand-written middleware doing the same thing, fixed per request rather than scaling with the payload. A request that cannot be a route, which is every ordinary page, costs about **0.19 ms**, almost all of it the DI container building the middleware rather than any routing work.

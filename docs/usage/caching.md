@@ -1,6 +1,8 @@
+[Docs](../README.md) › [Usage](../usage.md) › Caching
+
 # Caching
 
-Add the optional `#[Cache]` attribute next to a `#[Route]` to cache the response — the controller stays unaware of caching:
+Add the optional `#[Cache]` attribute next to a `#[Route]` to cache the response. The controller stays unaware of caching:
 
 ```php
 use KonradMichalik\Typo3Routing\Attribute\Cache;
@@ -27,7 +29,7 @@ public function list(int $page = 1): ResponseInterface
 - Consumed values are keyed in the form the controller receives them, so `?page=1`, `?page=01` and `?page=0001` on `int $page`, `?flag=1` and `?flag=true` on `bool $flag`, or a missing, empty and explicit default value share one entry. An entity argument is keyed on its identifier and never loaded for the key.
 - An invalid value (`?page=abc` on `int $page`, a missing required parameter) bypasses the cache: nothing is read or written, so the request answers its `400` as without `#[Cache]`, and the response carries `X-TYPO3-API-Cache: MISS`.
 - An undeclared parameter (`?cb=123`) never creates a second entry. A controller that takes the request (`ServerRequestInterface $request`) may read anything, so its route varies on the raw path and on every query and body parameter except `ignoreParams`. A controller or template that reads the query some other way, e.g. through the global request, has to take the request as an argument.
-- A parameter a controller argument reads (query, body, variadic or unpinned input, named by its wire name, so `q` for `#[Param(name: 'q')] string $search`) cannot be listed in `ignoreParams`, the build fails. The cache answers before arguments are resolved, so every value would get the first cached response, and an invalid value (`?page=abc` on `int $page`) the cached `200` instead of `400`. This holds with or without a [`#[Param]` value constraint](../routes/arguments.md).
+- A parameter a controller argument reads (query, body, variadic or unpinned input, named by its wire name, so `q` for `#[Param(name: 'q')] string $search`) cannot be listed in `ignoreParams`, the build fails. The cache answers before arguments are resolved, so every value would get the first cached response, and an invalid value (`?page=abc` on `int $page`) the cached `200` instead of `400`. This holds with or without a [`#[Param]` value constraint](arguments.md).
 - The check only sees declared arguments. A controller that takes the request can still ignore any parameter it has no argument for, which is what `ignoreParams` is for. If such a controller reads an ignored parameter from the request itself, the build cannot tell, so list only parameters it does not read.
 - Invalidation rides on the TYPO3 caching framework: the response cache `typo3_routing` is in cache group `pages`, so the core DataHandler flushes it exactly like the page cache. Once its run finishes, it flushes the tags `{table}` and `{table}_{uid}` of every changed record; `lifetime` is the fallback. The response is stored via the TYPO3 cache backend (no extra cache layer of its own).
 - Core rules apply to that flush: page TSconfig `TCEMAIN.clearCache_disable` on the record's page suppresses it, and a change to a workspace version flushes nothing.
@@ -37,7 +39,8 @@ public function list(int $page = 1): ResponseInterface
 - Routes carrying an [`#[Authenticate]`](authentication.md) attribute are **never cached** (forced `no-store`): the cache key does not vary by identity, so a shared entry could leak one client's response to another. Combining `#[Cache]` with `#[Authenticate]` raises a build-time warning and the cache is ignored.
 
 > [!WARNING]
-> This safeguard only triggers on `#[Authenticate]`. A **public** `#[Cache]` route whose controller inspects the frontend-user context itself (e.g. via the `frontend.user` aspect) shares one cache entry across all visitors — the first user's personalized response would be served to everyone. Don't combine `#[Cache]` with identity-dependent output; protect such routes with `#[Authenticate]` (which disables the cache) instead.
+> This safeguard only triggers on `#[Authenticate]`. A **public** `#[Cache]` route whose controller inspects the frontend-user context itself (e.g. via the `frontend.user` aspect) shares one cache entry across all visitors: the first user's personalized response would be served to everyone. Don't combine `#[Cache]` with identity-dependent output; protect such routes with `#[Authenticate]` (which disables the cache) instead.
+
 - The cache is bypassed entirely, neither read nor written, only for a **logged-in backend user**, so editors always see live content while previewing.
 - **Clients cannot bypass the cache.** A request header such as `Cache-Control: no-cache` or `no-store` is ignored: the stored entry is served, and on a miss the fresh response is stored as usual. Otherwise any client could force a controller run on every request with a single header.
 - To force a fresh response as an operator, flush the entry instead: through its tags (a DataHandler change of the tagged record, or a write route with [`#[InvalidatesCache]`](#invalidating-from-a-write-route)), or by clearing the page cache as described above.
@@ -96,12 +99,12 @@ public function create(string $title): JsonResponse
 - It is a separate attribute rather than an option of `#[Cache]`, so it combines freely with `#[Authenticate]` (which disables `#[Cache]` on the same route).
 - Anyone who can call the route can empty the tagged cache, as often as they like. Protect a write route with `#[Authenticate]` or at least a `#[RateLimit]`.
 - It applies to every method the route answers. A route that also answers `GET` or `HEAD` (or any method) raises a build-time warning: crawlers and browsers send those freely, so every visitor could empty the cache. Restrict the route's `methods` to the writing ones.
-- [`RouteInvoker`](../background/extending.md#invoking-a-route-without-an-http-request) flushes the tags as well, because the write happened regardless of the transport. An instance built by hand without the optional `CacheInvalidator` skips the flush.
+- [`RouteInvoker`](../extending/route-invoker.md) flushes the tags as well, because the write happened regardless of the transport. An instance built by hand without the optional `CacheInvalidator` skips the flush.
 - `routing:debug <name>` lists the tags under "Invalidates cache".
 
 ## ETag / conditional GET
 
-Cached `200` GET responses automatically carry a strong `ETag` — a SHA-256 hash of the **response body**. Because it hashes the payload (not the request), the validator changes whenever the content does, e.g. after a tag flush regenerates a different response.
+Cached `200` GET responses automatically carry a strong `ETag`: a SHA-256 hash of the **response body**. Because it hashes the payload (not the request), the validator changes whenever the content does, e.g. after a tag flush regenerates a different response.
 
 A client that sends the value back in an `If-None-Match` header gets a body-less `304 Not Modified` when the body is unchanged, saving bandwidth:
 
@@ -117,7 +120,7 @@ Matching follows RFC 9110 (weak comparison, understands `*` and comma-separated 
 
 ## Cache status header
 
-Every response from a `#[Cache]`-enabled `GET` route carries an `X-TYPO3-API-Cache` header — `HIT` when served from the stored entry, `MISS` when computed fresh (including every request of a logged-in backend user, see above). Routes without `#[Cache]`, or non-`GET` requests, never receive the header — its mere presence tells a client whether caching applies at all.
+Every response from a `#[Cache]`-enabled `GET` route carries an `X-TYPO3-API-Cache` header: `HIT` when served from the stored entry, `MISS` when computed fresh (including every request of a logged-in backend user, see above). Routes without `#[Cache]`, or non-`GET` requests, never receive the header: its mere presence tells a client whether caching applies at all.
 
 > [!NOTE]
-> The header is not echoed on a `304 Not Modified` response — only `ETag` is (RFC 9110 §15.4.5).
+> The header is not echoed on a `304 Not Modified` response: only `ETag` is (RFC 9110 §15.4.5).

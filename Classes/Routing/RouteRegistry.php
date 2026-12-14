@@ -97,7 +97,7 @@ final class RouteRegistry
      * collection (URL generation, matcher fallback) and the compiler pass, which dumps the same
      * collection into the compiled matcher format at container build time.
      *
-     * @internal dispatch/URL-generation plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch/URL-generation plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, defaults?: array<string, mixed>, schemes?: list<string>, host?: string|null, description?: string|null, caseInsensitive?: bool, tags?: list<string>, classExclusivePrefix?: string|null, canonical?: bool, sites?: list<string>, languages?: list<int>}> $routes
      */
@@ -144,7 +144,7 @@ final class RouteRegistry
      * static prefix is the literal UTF-8 the route declared. Without this, a non-ASCII route would
      * compile and match, yet never reach the matcher at all.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @return list<string>
      */
@@ -173,7 +173,7 @@ final class RouteRegistry
      * (a plain UrlGenerator built over this collection follows them transitively) while staying
      * invisible to getRoutes() — routing:debug and the OpenAPI export never see them as routes.
      *
-     * @internal dispatch/URL-generation plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch/URL-generation plumbing, not part of the metadata surface — see docs/extending.md
      */
     public function getRouteCollection(): RouteCollection
     {
@@ -196,7 +196,7 @@ final class RouteRegistry
      *
      * With `$keep`, a plain UrlMatcher over the accepted routes only, never the compiled one (slower).
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param (Closure(array<string, mixed>): bool)|null $keep receives a route's defaults
      */
@@ -217,7 +217,7 @@ final class RouteRegistry
      * The routes that opted into case-insensitive matching via #[Route(caseInsensitive: true)].
      * Shared by the compiler pass (baking their prefixes) and the registry's own lazy fallback.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, defaults?: array<string, mixed>, schemes?: list<string>, host?: string|null, description?: string|null, caseInsensitive?: bool, tags?: list<string>, classExclusivePrefix?: string|null, canonical?: bool, sites?: list<string>, languages?: list<int>}> $routes
      *
@@ -237,7 +237,7 @@ final class RouteRegistry
      * through an exact-match table that no regex modifier can reach, so the dumped matcher could never
      * honour CaseInsensitiveRouteCompiler.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param (Closure(array<string, mixed>): bool)|null $keep see getMatcher()
      */
@@ -253,7 +253,7 @@ final class RouteRegistry
      *
      * Baked in at container build time; the fallback mirrors getStaticPrefixes().
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @return list<string>
      */
@@ -272,7 +272,7 @@ final class RouteRegistry
      * than recomputed per route — unlike static/case-insensitive prefixes, this one is never derived from
      * a route's own path (a method's composed path is always more specific than its class's own prefix).
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, defaults?: array<string, mixed>, schemes?: list<string>, host?: string|null, description?: string|null, caseInsensitive?: bool, classExclusivePrefix?: string|null}> $routes
      *
@@ -290,7 +290,7 @@ final class RouteRegistry
     }
 
     /**
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @return list<string>
      */
@@ -314,7 +314,7 @@ final class RouteRegistry
      * the same reason: a site/language-scoped route must stay out of scope through its legacy path as
      * well, not just its declared one.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, defaults?: array<string, mixed>, schemes?: list<string>, host?: string|null, description?: string|null, caseInsensitive?: bool, canonical?: bool, sites?: list<string>, languages?: list<int>, legacyPaths?: list<string>, legacyAlias?: bool}> $routes
      *
@@ -349,7 +349,7 @@ final class RouteRegistry
      * default, so the whole feature costs nothing until it is used. RouteMatcher consults it only after
      * the primary matcher (and, where applicable, the case-insensitive one) has already failed.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param (Closure(array<string, mixed>): bool)|null $keep see getMatcher()
      */
@@ -369,7 +369,7 @@ final class RouteRegistry
      * resolves placeholder-free routes through an exact-match table, and its scheme bookkeeping lives
      * in a protected property of two unrelated classes.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @param (Closure(array<string, mixed>): bool)|null $keep see getMatcher()
      */
@@ -382,7 +382,7 @@ final class RouteRegistry
      * The legacy paths' static prefixes, so the dispatcher's path gate lets them through in the first
      * place. Baked in at container build time; the fallback mirrors getCaseInsensitivePrefixes().
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @return list<string>
      */
@@ -405,7 +405,7 @@ final class RouteRegistry
     }
 
     /**
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      */
     public function getControllerLocator(): ContainerInterface
     {
@@ -413,7 +413,7 @@ final class RouteRegistry
     }
 
     /**
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      */
     public function getAuthenticatorLocator(): ContainerInterface
     {
@@ -596,7 +596,7 @@ final class RouteRegistry
      * fallback mirrors getMatcher() and covers registries constructed without compiled data (tests,
      * manual wiring), which would otherwise end up behind a gate that lets nothing through.
      *
-     * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+     * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
      *
      * @return list<string>
      */
@@ -738,7 +738,7 @@ final class RouteRegistry
      *
      * Never compiled with CaseInsensitiveRouteCompiler, unlike getCaseInsensitiveCollection() — a route
      * combining `caseInsensitive` with `schemes` only redirects on the declared case, see
-     * docs/routes/host-and-scope.md#schemes. Same limitation caseInsensitive already has with legacy
+     * docs/usage/host-and-scope.md#schemes. Same limitation caseInsensitive already has with legacy
      * paths.
      */
     private function getSchemeRedirectCollection(): RouteCollection

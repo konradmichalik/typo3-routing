@@ -25,7 +25,7 @@ use function trim;
 /**
  * PathPrefixGate.
  *
- * @internal dispatch plumbing, not part of the metadata surface — see docs/background/extending.md
+ * @internal dispatch plumbing, not part of the metadata surface — see docs/extending.md
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
@@ -87,7 +87,7 @@ final readonly class PathPrefixGate
     public function matches(string $path): bool
     {
         // $path arrives percent-encoded and is compared as such, deliberately — see "Encoded vs.
-        // decoded paths" in docs/HOW-IT-WORKS.md.
+        // decoded paths" in docs/background/how-it-works.md.
         foreach ($this->prefixes as $prefix) {
             if (str_starts_with($path, $prefix)) {
                 return true;

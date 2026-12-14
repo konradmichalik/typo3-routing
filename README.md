@@ -14,26 +14,24 @@
 
 </div>
 
-This extension lets you register **frontend endpoints via PHP attributes** on controller methods — the path, its typed arguments and its caching, rate limiting, authentication and CORS policy all declared where the endpoint lives. It is response-format agnostic: return JSON, HTML, XML, or a download.
+This extension lets you register **frontend endpoints via PHP attributes** on controller methods: the path, its typed arguments and its caching, rate limiting, authentication and CORS policy all declared where the endpoint lives. It is response-format agnostic: return JSON, HTML, XML, or a download.
 
 The frontend has no equivalent to the backend-only [`Configuration/Backend/AjaxRoutes.php`](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/ApiOverview/Backend/Ajax.html); closing that gap is where this extension started, though a `#[Route]` today carries considerably more than a path-to-controller mapping.
 
-The goal is a familiar, Symfony-Routing-like developer experience: declare a frontend endpoint with a single `#[Route]` attribute instead of wiring a custom middleware and duplicating the path across PHP and JavaScript.
-
 ## ✨ Features
 
-- [**Attribute routing**](docs/routes/route-attribute.md): declare an endpoint with `#[Route]` on a controller method, grouped by a class-level prefix if needed
-- [**Typed arguments**](docs/routes/arguments.md): methods receive type-cast path, query and body values, with optional value constraints
-- [**URL generation**](docs/routes/url-generation.md): a Fluid ViewHelper and a PHP generator, so a path lives in one place
-- [**Opt-in route features**](docs/features/README.md): caching, rate limiting, authentication with CSRF protection, and CORS, each as its own attribute
-- [**Tooling**](docs/operating/commands.md): `routing:debug` lists and audits every route, `routing:openapi` exports an OpenAPI 3.1 document
+- [**Attribute routing**](docs/reference/route-attribute.md): declare an endpoint with `#[Route]` on a controller method, grouped by a class-level prefix if needed
+- [**Typed arguments**](docs/usage/arguments.md): methods receive type-cast path, query and body values, with optional value constraints
+- [**URL generation**](docs/usage/url-generation.md): a Fluid ViewHelper and a PHP generator, so a path lives in one place
+- [**Opt-in route features**](docs/background/route-features.md): caching, rate limiting, authentication with CSRF protection, and CORS, each as its own attribute
+- [**Tooling**](docs/reference/commands.md): `routing:debug` lists and audits every route, `routing:openapi` exports an OpenAPI 3.1 document
 
 ## 🔥 Installation
 
 ### Requirements
 
-* TYPO3 13.4 LTS or 14.x
-* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
+- TYPO3 13.4 LTS or 14.x
+- PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 
 ### Composer
 
@@ -72,41 +70,22 @@ final readonly class CourseSearchController implements RouteControllerInterface
 
 That's it: `GET /api/course-search/count` now returns your JSON.
 
-Everything else is opt-in on top of that. A route can take typed arguments, validate input, cache its response, and throttle clients, all declared with attributes, while the controller stays plain:
+Everything else is opt-in on top of that: typed arguments, input validation, response caching and rate limiting, all declared with attributes while the controller stays plain. See [The `#[Route]` attribute](docs/reference/route-attribute.md) for the full reference and [Typed controller arguments](docs/usage/arguments.md) for how the signature is fed.
 
-```php
-use Symfony\Component\Routing\Requirement\Requirement;
+## 🔗 Related
 
-#[Route(path: '/api/courses/{id}', name: 'course_show', requirements: ['id' => Requirement::DIGITS])]
-#[Cache(lifetime: 3600, tags: ['tx_courses_domain_model_course'])]
-#[RateLimit(limit: 60, interval: '1 minute')]
-public function show(int $id, int $page = 1): ResponseInterface
-{
-    // $id  ← path placeholder, cast to int (404 if not digits)
-    // $page ← ?page=… query param, defaults to 1
-    return new JsonResponse(/* … */);
-}
-```
-
-See [The `#[Route]` attribute](docs/routes/route-attribute.md) for the full reference and [Typed controller arguments](docs/routes/arguments.md) for how the signature is fed.
+- <img src="https://github.com/konradmichalik/typo3-routing-mcp/raw/main/Resources/Public/Icons/Extension.png?raw=true" width="16" height="16" alt=""> [`typo3-routing-mcp`](https://github.com/konradmichalik/typo3-routing-mcp) exposes these routes to AI agents and MCP clients: it adds a `#[McpTool]` attribute next to an existing `#[Route]` and serves it over Streamable HTTP.
+- <img src="https://github.com/konradmichalik/typo3-outbound/raw/main/Resources/Public/Icons/Extension.png?raw=true" width="16" height="16" alt=""> [`typo3-outbound`](https://github.com/konradmichalik/typo3-outbound) consumes APIs instead of offering endpoints: it describes external APIs as PHP interfaces with attributes.
 
 ## 📚 Documentation
 
-Full documentation lives in [`docs/`](docs/README.md), grouped into four parts. The performance figures have a row of their own:
-
-| Part | What's inside |
-|------|---------------|
-| [Defining routes](docs/routes/README.md) | The `#[Route]` attribute, route groups, typed controller arguments, and URL generation — the only part you need to ship an endpoint |
-| [Route features](docs/features/README.md) | The opt-in attributes: `#[Authenticate]`, `#[Cache]`, `#[RateLimit]`, `#[Cors]`, and how they interact |
-| [Operating it](docs/operating/README.md) | Every extension setting, the `routing:debug`, `routing:match` and `routing:lint` commands, and the OpenAPI export |
-| [Background](docs/background/README.md) | How it compares to the alternatives, how it works underneath, measured performance, and the `@api` surface for tooling |
-| [Performance](docs/background/performance.md) | About 0.63 ms per matched request compared to a hand-written middleware, about 0.19 ms on an ordinary page request, and how to reproduce both |
-
-> [!TIP]
-> Want to expose these routes to AI agents/MCP clients? <img src="https://github.com/konradmichalik/typo3-routing-mcp/raw/main/Resources/Public/Icons/Extension.png?raw=true" width="16" height="16" alt=""> [`typo3-routing-mcp`](https://github.com/konradmichalik/typo3-routing-mcp) adds a `#[McpTool]` attribute next to an existing `#[Route]` and serves it over Streamable HTTP.
-
-> [!TIP]
-> Consuming APIs instead of offering endpoints? <img src="https://github.com/konradmichalik/typo3-outbound/raw/main/Resources/Public/Icons/Extension.png?raw=true" width="16" height="16" alt=""> [`typo3-outbound`](https://github.com/konradmichalik/typo3-outbound) describes external APIs as PHP interfaces with attributes.
+| Chapter | What's inside |
+|---------|---------------|
+| [Usage](docs/usage.md) | Declaring routes, typed arguments, URL generation, authentication, caching, rate limiting, CORS and the OpenAPI export |
+| [Configuration](docs/configuration.md) | Every extension setting, plus the derived path gate, environment-bound routes and middleware placement |
+| [Reference](docs/reference.md) | `#[Route]` and every other attribute with its parameters, and the four console commands |
+| [Extending](docs/extending.md) | Reading compiled routes through `RouteRegistry`, invoking a route without HTTP, the JSON Schema per argument, and the BC promise |
+| [Background](docs/background.md) | How it compares, how it works, where route features take effect, and measured performance |
 
 ## 🧑‍💻 Contributing
 

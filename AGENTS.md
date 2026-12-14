@@ -21,8 +21,8 @@ TYPO3 extension `typo3_routing` (`konradmichalik/typo3-routing`). It registers f
 - `Classes/Event/`: `UnmatchedRouteResponseEvent`, PSR-14, lets a listener replace the dispatcher's own 404
 - `Classes/Authentication/`, `Classes/Cache/`, `Classes/RateLimit/`, `Classes/OpenApi/`, `Classes/Command/`, `Classes/ViewHelpers/`, `Classes/Controller/`
 - `Configuration/`: `Services.php` (registers the compiler pass), `Services.yaml` (`RouteDispatcher` and `RouteUrlGenerator` are public), `RequestMiddlewares.php`
-- `ext_conf_template.txt`: `exclusivePrefixes` (404 semantics only) and `trailingSlash`
-- `docs/`: user documentation
+- `ext_conf_template.txt`: all extension settings, documented in `docs/configuration.md`
+- `docs/`: user documentation on the repo-docs chapter catalog (usage, configuration, reference, extending, background), indexed in `docs/README.md`. A change to an attribute, command, setting or `@api` class updates its page in the same commit
 - `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests, fixture extensions `routing_test` and `routing_benchmark` under `Tests/Functional/Fixtures/Extensions/`
 - `Tests/CGL/`: isolated Composer project with the code style and analysis tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
@@ -30,6 +30,7 @@ TYPO3 extension `typo3_routing` (`konradmichalik/typo3-routing`). It registers f
 Routes are discovered at container compile time. There is no runtime scanning and no second cache, invalidation rides on the DI container cache. Route definitions are injected as a plain array so they bake into the compiled container.
 
 Gotchas:
+
 - Discovery reflects the concrete controller. Attributes on an abstract parent's methods are inherited, but PHP drops method attributes on an override. An override that repeats `#[Route]` without the parent's `#[Authenticate]` becomes a public endpoint, the compiler pass cannot detect that
 - Class-level attributes are never inherited
 - The EditorConfig step needs `.git` visible in the container. After `git init`, run `ddev restart`

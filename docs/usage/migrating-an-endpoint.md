@@ -1,3 +1,5 @@
+[Docs](../README.md) › [Usage](../usage.md) › Migrating an existing endpoint
+
 # Migrating an existing endpoint
 
 Most projects already answer API requests through a PSR-15 middleware, an `eID` script or a `typeNum` page. This guide moves each of them to a `#[Route]`, using a course search that returns JSON as the example.
@@ -20,7 +22,8 @@ Most projects already answer API requests through a PSR-15 middleware, an `eID` 
 
 ## From a PSR-15 middleware
 
-### Before
+<details>
+<summary>Before: the PSR-15 middleware</summary>
 
 ```php
 final class CourseCountMiddleware implements MiddlewareInterface
@@ -56,6 +59,8 @@ return [
 ];
 ```
 
+</details>
+
 The path lives in PHP and again in the JavaScript that calls it. Path matching, the query cast and the pass-through for other requests are written by hand in every middleware.
 
 ### After
@@ -90,11 +95,12 @@ A cache built by hand with `CacheManager` becomes an attribute. Tag invalidation
 public function index(): ResponseInterface { /* … */ }
 ```
 
-A token check inside the middleware becomes `#[Authenticate]`. Routes are public by default, so add it before you delete the old guard. Both are covered in [Caching](../features/caching.md) and [Authentication](../features/authentication.md).
+A token check inside the middleware becomes `#[Authenticate]`. Routes are public by default, so add it before you delete the old guard. Both are covered in [Caching](caching.md) and [Authentication](authentication.md).
 
 ## From an `eID` script
 
-### Before
+<details>
+<summary>Before: the eID script</summary>
 
 ```php
 // ext_localconf.php
@@ -112,6 +118,8 @@ final class CourseSuggestHandler
     }
 }
 ```
+
+</details>
 
 Called as `/?eID=course_suggest&term=yoga`. Dependencies come from `makeInstance()` and input handling is manual.
 
@@ -131,7 +139,8 @@ Remove the `eID_include` line. The new URL is `/api/course-suggest?term=yoga`.
 
 ## From a `typeNum` page
 
-### Before
+<details>
+<summary>Before: the typeNum page</summary>
 
 ```typoscript
 routing_json = PAGE
@@ -145,6 +154,8 @@ routing_json {
     10.userFunc = Vendor\Site\Controller\CourseController->listAction
 }
 ```
+
+</details>
 
 Called as `/?type=1700`. The output rides on a page, TypoScript and the rendering chain.
 
@@ -164,8 +175,8 @@ Remove the `PAGE` object. The dispatcher runs after `typo3/cms-frontend/site` an
 
 | Check | Why |
 |-------|-----|
-| The new route appears in [`routing:debug`](../operating/commands.md#routingdebug) | Confirms discovery. A missing route is usually a missing `RouteControllerInterface`. |
+| The new route appears in [`routing:debug`](../reference/commands.md#routingdebug) | Confirms discovery. A missing route is usually a missing `RouteControllerInterface`. |
 | Every old caller uses the new URL | `legacyPaths` helps only for renamed paths, see [Renaming and deprecating a route](route-lifecycle.md). |
 | Protected endpoints carry `#[Authenticate]` | A route is public until it says otherwise. |
-| Mistyped paths under the API prefix answer a JSON `404` | Optional, set `exclusivePrefixes` in [Configuration](../operating/configuration.md#exclusive-path-prefixes). |
+| Mistyped paths under the API prefix answer a JSON `404` | Optional, set `exclusivePrefixes` in [Configuration](../configuration.md#exclusive-path-prefixes). |
 | The old middleware, `eID_include` line or `PAGE` object is deleted | Otherwise two handlers answer the same URL. |

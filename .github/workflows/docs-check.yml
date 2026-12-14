@@ -1,0 +1,15 @@
+name: Documentation
+on:
+  push:
+    branches: [main]
+  pull_request: ~
+
+permissions: {}
+
+jobs:
+  docs:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/docs.yml@7989df4c8e982fb563ec892d033826be58bd3d46 # 1.2.1
+    permissions:
+      contents: read
+    with:
+      warn-only: false

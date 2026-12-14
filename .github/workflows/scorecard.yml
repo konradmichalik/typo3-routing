@@ -11,7 +11,7 @@ permissions: {}
 
 jobs:
   scorecard:
-    uses: konradmichalik/reusable-github-actions/.github/workflows/scorecard.yml@4fc276155ef99a45885311ff9fb0971cf3ae72ab # 1.1.1
+    uses: konradmichalik/reusable-github-actions/.github/workflows/scorecard.yml@7989df4c8e982fb563ec892d033826be58bd3d46 # 1.2.1
     permissions:
       contents: read
       security-events: write

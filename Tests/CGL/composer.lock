@@ -4,21 +4,21 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c8d8982953a379961bef21cedb57483a",
+    "content-hash": "31a89ad90d4a12c2ff0121c54ac0e38a",
     "packages": [],
     "packages-dev": [
         {
             "name": "armin/editorconfig-cli",
-            "version": "2.2.1",
+            "version": "2.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/a-r-m-i-n/editorconfig-cli.git",
-                "reference": "bf83ae440cdf4efd5e5705f01ca1cf39c8051dfa"
+                "reference": "48bc334848c04a0b28ddd75c70998b9c6f7938c5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/a-r-m-i-n/editorconfig-cli/zipball/bf83ae440cdf4efd5e5705f01ca1cf39c8051dfa",
-                "reference": "bf83ae440cdf4efd5e5705f01ca1cf39c8051dfa",
+                "url": "https://api.github.com/repos/a-r-m-i-n/editorconfig-cli/zipball/48bc334848c04a0b28ddd75c70998b9c6f7938c5",
+                "reference": "48bc334848c04a0b28ddd75c70998b9c6f7938c5",
                 "shasum": ""
             },
             "require": {
@@ -28,7 +28,8 @@
                 "php": "^8.2",
                 "symfony/console": "^5 || ^6 || ^7 || ^8",
                 "symfony/finder": "^5 || ^6 || ^7 || ^8",
-                "symfony/mime": "^5 || ^6 || ^7 || ^8"
+                "symfony/mime": "^5 || ^6 || ^7 || ^8",
+                "symfony/process": "^6.4 || ^7 || ^8"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.90.0",
@@ -63,8 +64,8 @@
                 "issues": "https://github.com/a-r-m-i-n/editorconfig-cli/issues",
                 "source": "https://github.com/a-r-m-i-n/editorconfig-cli"
             },
-            "time": "2025-11-29T14:44:26+00:00",
-            "published-time": "2025-11-29T14:44:43+00:00"
+            "time": "2026-12-13T11:23:14+00:00",
+            "published-time": "2026-12-14T12:16:09+00:00"
         },
         {
             "name": "bnf/phpstan-psr-container",

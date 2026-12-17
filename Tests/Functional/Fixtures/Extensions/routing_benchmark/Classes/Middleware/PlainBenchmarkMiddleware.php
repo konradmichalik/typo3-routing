@@ -175,7 +175,7 @@ final readonly class PlainBenchmarkMiddleware implements MiddlewareInterface
      * host, site and language, reads the entry from a VariableFrontend and rebuilds the response with the
      * stored ETag and the X-TYPO3-API-Cache header, the same work the HIT path of the dispatcher does.
      *
-     * Not comparable: the routing side also asks the backend-user bypass guard, resolves its argument
+     * Not comparable: the routing side also asks the user bypass guard, resolves its argument
      * specs through the registry and the argument resolver (type coercion of every declared argument,
      * not one hand-written digit check), resolves cache tags and answers a conditional GET. The plain
      * side skips all of that, so the delta is an upper bound of what the framework adds over a

@@ -39,9 +39,9 @@ public function list(int $page = 1): ResponseInterface
 - Routes carrying an [`#[Authenticate]`](authentication.md) attribute are **never cached** (forced `no-store`): the cache key does not vary by identity, so a shared entry could leak one client's response to another. Combining `#[Cache]` with `#[Authenticate]` raises a build-time warning and the cache is ignored.
 
 > [!WARNING]
-> This safeguard only triggers on `#[Authenticate]`. A **public** `#[Cache]` route whose controller inspects the frontend-user context itself (e.g. via the `frontend.user` aspect) shares one cache entry across all visitors: the first user's personalized response would be served to everyone. Don't combine `#[Cache]` with identity-dependent output; protect such routes with `#[Authenticate]` (which disables the cache) instead.
+> This safeguard only triggers on `#[Authenticate]`. A **public** `#[Cache]` route shares one entry across all anonymous visitors. Only a logged-in frontend or backend user bypasses the cache (see below); output that varies by anything else but the request's own inputs, such as a cookie or a header, is shared. Don't combine `#[Cache]` with such output; protect those routes with `#[Authenticate]` (which disables the cache) instead.
 
-- The cache is bypassed entirely, neither read nor written, only for a **logged-in backend user**, so editors always see live content while previewing.
+- The cache is bypassed entirely, neither read nor written, for a **logged-in backend user** (editors always see live content while previewing) and for a **logged-in frontend user**: queries with the frontend restriction container return records by the user's groups, and the cache key does not vary by group. Anonymous visitors share the cache.
 - **Clients cannot bypass the cache.** A request header such as `Cache-Control: no-cache` or `no-store` is ignored: the stored entry is served, and on a miss the fresh response is stored as usual. Otherwise any client could force a controller run on every request with a single header.
 - To force a fresh response as an operator, flush the entry instead: through its tags (a DataHandler change of the tagged record, or a write route with [`#[InvalidatesCache]`](#invalidating-from-a-write-route)), or by clearing the page cache as described above.
 
@@ -120,7 +120,7 @@ Matching follows RFC 9110 (weak comparison, understands `*` and comma-separated 
 
 ## Cache status header
 
-Every response from a `#[Cache]`-enabled `GET` route carries an `X-TYPO3-API-Cache` header: `HIT` when served from the stored entry, `MISS` when computed fresh (including every request of a logged-in backend user, see above). Routes without `#[Cache]`, or non-`GET` requests, never receive the header: its mere presence tells a client whether caching applies at all.
+Every response from a `#[Cache]`-enabled `GET` route carries an `X-TYPO3-API-Cache` header: `HIT` when served from the stored entry, `MISS` when computed fresh (including every request of a logged-in backend or frontend user, see above). Routes without `#[Cache]`, or non-`GET` requests, never receive the header: its mere presence tells a client whether caching applies at all.
 
 > [!NOTE]
 > The header is not echoed on a `304 Not Modified` response: only `ETag` is (RFC 9110 §15.4.5).

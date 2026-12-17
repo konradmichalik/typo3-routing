@@ -55,6 +55,15 @@ final class RouteUrlGeneratorTest extends TestCase
     }
 
     #[Test]
+    public function encodesALeadingSlashInAPlaceholderValue(): void
+    {
+        $request = $this->request('https://example.com/', 'https://example.com/');
+
+        // CVE-2026-133746: older symfony/routing generated "//evil.example/view", which redirects off-site.
+        self::assertSame('/%2Fevil.example/view', $this->createGenerator()->generate($request, 'fixture_leading_placeholder', ['path' => '/evil.example']));
+    }
+
+    #[Test]
     public function appendsExtraParametersAsQueryString(): void
     {
         $request = $this->request('https://example.com/', 'https://example.com/');
@@ -225,6 +234,13 @@ final class RouteUrlGeneratorTest extends TestCase
                 'controller' => 'fixture::item',
                 'env' => null,
                 'requirements' => [],
+            ],
+            'fixture_leading_placeholder' => [
+                'path' => '/{path}/view',
+                'methods' => ['GET'],
+                'controller' => 'fixture::leadingPlaceholder',
+                'env' => null,
+                'requirements' => ['path' => '.+'],
             ],
             'fixture_secure_only' => [
                 'path' => '/api/secure-only',

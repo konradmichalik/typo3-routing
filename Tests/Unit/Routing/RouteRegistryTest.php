@@ -497,6 +497,20 @@ final class RouteRegistryTest extends TestCase
     }
 
     #[Test]
+    public function treatsPrefixesBakedInAsEmptyAsFinalInsteadOfDerivingThemAgain(): void
+    {
+        /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, caseInsensitive?: bool, classExclusivePrefix?: string|null, legacyPaths?: list<string>}> $routes */
+        $routes = [
+            'all_three' => ['path' => '/api/loose', 'methods' => ['GET'], 'controller' => 'ctrl::loose', 'env' => null, 'requirements' => [], 'caseInsensitive' => true, 'classExclusivePrefix' => '/api', 'legacyPaths' => ['/api/old']],
+        ];
+        $registry = new RouteRegistry($routes, new ServiceLocator([]), caseInsensitivePrefixes: [], classExclusivePrefixes: [], legacyPrefixes: []);
+
+        self::assertSame([], $registry->getCaseInsensitivePrefixes());
+        self::assertSame([], $registry->getClassExclusivePrefixes());
+        self::assertSame([], $registry->getLegacyPrefixes());
+    }
+
+    #[Test]
     public function exposesWhetherARouteOptedIntoTheLegacyAlias(): void
     {
         /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, legacyAlias?: bool}> $routes */

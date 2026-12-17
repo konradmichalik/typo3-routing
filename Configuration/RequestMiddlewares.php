@@ -27,6 +27,8 @@ return [
                 'typo3/cms-frontend/site',
                 'typo3/cms-frontend/backend-user-authentication',
                 'typo3/cms-frontend/authentication',
+                // Sets the workspace aspect of a preview request, which the response cache must see.
+                'typo3/cms-workspaces/preview',
             ],
             // Runs before page resolving so attribute endpoints never hit the page router.
             'before' => [

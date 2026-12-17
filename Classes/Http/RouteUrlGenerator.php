@@ -74,18 +74,27 @@ final readonly class RouteUrlGenerator
      */
     private function generateWithContext(RequestContext $context, string $route, array $parameters, bool $absolute): string
     {
-        $generator = new UrlGenerator($this->registry->getRouteCollection(), $context);
+        $collection = $this->registry->getRouteCollection();
+        $generator = new UrlGenerator($collection, $context);
         $url = $generator->generate($route, $parameters, $absolute ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::ABSOLUTE_PATH);
+
+        if (!str_starts_with($url, '//')) {
+            return $url;
+        }
 
         // A route with only a `host` constraint that differs (scheme unchanged) makes Symfony return a
         // protocol-relative "network path" (`//host/path`) — it can express a different host without a
         // scheme. Upgrade it to a full absolute URL using the context scheme so it is unambiguous and
         // consistent with a `schemes` mismatch, which Symfony already escalates to an absolute URL.
-        if (str_starts_with($url, '//')) {
+        if ('' !== ($collection->get($route)?->getHost() ?? '')) {
             return $context->getScheme().':'.$url;
         }
 
-        return $url;
+        // @codeCoverageIgnoreStart
+        // Without a host constraint a leading "//" comes only from symfony/routing < 7.4.27 (CVE-2026-133746),
+        // which TER installs may still bundle: keep the path on the current host instead of another one.
+        return '/%2F'.substr($url, 2);
+        // @codeCoverageIgnoreEnd
     }
 
     /**

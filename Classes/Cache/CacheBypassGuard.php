@@ -29,12 +29,13 @@ final readonly class CacheBypassGuard
     ) {}
 
     /**
-     * A logged-in backend user previewing draft/unpublished content neither reads nor writes the cache: the
-     * key does not vary by preview state, so a stored entry would leak between editors and public visitors.
+     * A logged-in backend or frontend user neither reads nor writes the cache: the key varies by neither
+     * preview state nor user groups, so a stored entry would leak to anonymous visitors.
      */
     public function isBypassed(): bool
     {
-        // TYPO3 always resolves "backend.user" to a UserAspect, lazily creating a logged-out one when unset.
-        return $this->context->getAspect('backend.user')->isLoggedIn();
+        // TYPO3 always resolves both aspects to a UserAspect, lazily creating a logged-out one when unset.
+        return $this->context->getAspect('backend.user')->isLoggedIn()
+            || $this->context->getAspect('frontend.user')->isLoggedIn();
     }
 }

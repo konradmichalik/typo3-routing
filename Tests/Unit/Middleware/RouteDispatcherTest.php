@@ -1434,6 +1434,26 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    public function aLoggedInFrontendUserIsNeverServedAnEntryStoredForAnonymousVisitors(): void
+    {
+        $this->dispatch($this->request('GET', 'https://example.com/api/cached'));
+
+        $member = $this->dispatch($this->request('GET', 'https://example.com/api/cached'), null, $this->frontendUserContext(1));
+
+        self::assertSame('MISS', $member->getHeaderLine('X-TYPO3-API-Cache'));
+    }
+
+    #[Test]
+    public function aFrontendUsersResponseIsNeverStoredForLaterAnonymousRequests(): void
+    {
+        $this->dispatch($this->request('GET', 'https://example.com/api/cached'), null, $this->frontendUserContext(1));
+
+        $anonymous = $this->dispatch($this->request('GET', 'https://example.com/api/cached'));
+
+        self::assertSame('MISS', $anonymous->getHeaderLine('X-TYPO3-API-Cache'));
+    }
+
+    #[Test]
     public function stampsAGeneratedRequestIdOnASuccessResponse(): void
     {
         $response = $this->dispatch($this->request('GET', 'https://example.com/api/count'));

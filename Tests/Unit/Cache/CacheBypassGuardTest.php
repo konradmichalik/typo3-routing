@@ -45,6 +45,29 @@ final class CacheBypassGuardTest extends TestCase
         self::assertFalse((new CacheBypassGuard($this->backendUserContext(false)))->isBypassed());
     }
 
+    #[Test]
+    public function aLoggedInFrontendUserIsBypassed(): void
+    {
+        self::assertTrue((new CacheBypassGuard($this->frontendUserContext(true)))->isBypassed());
+    }
+
+    #[Test]
+    public function aLoggedOutFrontendUserIsNotBypassed(): void
+    {
+        self::assertFalse((new CacheBypassGuard($this->frontendUserContext(false)))->isBypassed());
+    }
+
+    private function frontendUserContext(bool $loggedIn): Context
+    {
+        $user = new FakeUser();
+        $user->user = ['uid' => $loggedIn ? 1 : 0];
+
+        $context = new Context();
+        $context->setAspect('frontend.user', new UserAspect($user));
+
+        return $context;
+    }
+
     private function backendUserContext(bool $loggedIn): Context
     {
         $user = new FakeUser();

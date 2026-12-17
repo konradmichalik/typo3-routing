@@ -488,7 +488,7 @@ final readonly class RouteDispatcher implements MiddlewareInterface
 
     /**
      * The key of a cacheable GET, null for everything that never touches the cache: no #[Cache], another
-     * method, a bypassing backend user, or an invalid consumed value (it answers 400 uncached).
+     * method, a bypassing backend or frontend user, or an invalid consumed value (it answers 400 uncached).
      *
      * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cacheConfig
      * @param array<string, mixed>                                                      $match

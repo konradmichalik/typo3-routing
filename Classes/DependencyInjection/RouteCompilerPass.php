@@ -286,8 +286,8 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cache
-     * @param list<array{service: string, options: array<string, mixed>}>               $auth
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cache
+     * @param list<array{service: string, options: array<string, mixed>}>                                     $auth
      */
     private function storeRoute(Route $route, ReflectionMethod $method, string $serviceId, ?array $cache, ?RateLimit $rateLimit, array $auth, ?RequireRequestToken $requestToken, ?Cors $cors, ?DeprecatedRoute $deprecation, bool $jsonErrors, CollectedRoutes $collected, ?Route $classRoute, ?string $classExclusivePrefix): void
     {
@@ -401,8 +401,8 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cache
-     * @param list<array{service: string, options: array<string, mixed>}>               $auth
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cache
+     * @param list<array{service: string, options: array<string, mixed>}>                                     $auth
      */
     private function applyCache(?array $cache, array $auth, string $name, string $serviceId, ReflectionMethod $method, CollectedRoutes $collected): void
     {
@@ -410,6 +410,7 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
             return;
         }
 
+        ParamConstraintGuard::assertVaryBy($collected->arguments[$name], $cache, $serviceId.'::'.$method->getName().'()');
         ParamConstraintGuard::assertNotIgnoredByCache($collected->arguments[$name], $cache['ignoreParams'], $serviceId.'::'.$method->getName().'()');
         // Checked per route, so a method with several #[Route]s needs the placeholder in every path.
         $path = $collected->routes[$name]['path'];
@@ -451,7 +452,7 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @return array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null
+     * @return array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null
      */
     private function resolveCache(ReflectionMethod $method, string $serviceId): ?array
     {
@@ -468,7 +469,7 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
             }
         }
 
-        return ['lifetime' => $cache->lifetime, 'tags' => $cache->tags, 'ignoreParams' => $cache->ignoreParams];
+        return ['lifetime' => $cache->lifetime, 'tags' => $cache->tags, 'ignoreParams' => $cache->ignoreParams, 'varyBy' => $cache->varyBy];
     }
 
     private function deriveRouteName(string $serviceId, string $method): string

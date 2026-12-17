@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3Routing\Tests\Unit\DependencyInjection;
 use KonradMichalik\Typo3Routing\DependencyInjection\RouteCompilerPass;
 use KonradMichalik\Typo3Routing\Routing\RouteRegistry;
 use KonradMichalik\Typo3Routing\Tests\Support\Broken\BrokenParentService;
-use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{AbstractRouteController, AliasCollidesWithRouteController, AnyMethodRequestTokenController, AuthenticatedController, BrokenAuthenticatorController, CacheIgnoresAliasedParamController, CacheIgnoresConstrainedParamController, CacheIgnoresUndeclaredParamController, CachedAuthenticatedController, CanonicalController, CaseInsensitiveController, ClassBaseParamController, ClassLevelAuthenticateController, ConflictingDefaultController, ConflictingParamController, CorsController, DeleteRequestTokenController, DeprecatedRouteController, DeprecationSunsetBeforeSinceController, DoubleClassRouteController, DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, DuplicateAliasController, DuplicateNameController, DuplicateReturnsStatusController, EmptyPathExclusiveController, EmptyPathNoPrefixController, ExclusiveController, FixtureController, ForgotClassPrefixController, GetOnlyRequestTokenController, InheritedNewsController, InheritedProductController, InheritsClassAuthenticateController, InheritsProtectedRouteCleanlyController, InlinePlaceholderController, InlinePlaceholderLegacyPathController, InvalidAuthenticatorController, InvalidClassLevelAuthenticatorController, InvalidClassLevelRateLimitController, InvalidCorsCredentialsController, InvalidRateLimitKeyController, InvalidRateLimitPolicyController, InvalidTagCacheController, InvalidatesCacheController, JsonErrorRouteController, MethodLevelExclusiveController, MultiRoutePlaceholderCacheController, NarrowsAuthenticateOnOverrideController, NoRouteMarkerController, OrphanedCorsController, OrphanedDeprecatedRouteController, OrphanedInvalidatesCacheController, OrphanedModifierController, OrphanedReturnsController, OverridingRouteController, ParamContributionController, PlaceholderExclusiveController, PlaceholderTagController, PlainService, PrefixedController, PrefixedEmptyMethodPathController, RateLimitedController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, RepeatsClassAuthenticateController, ReroutingOverrideController, ReservedDefaultKeyController, ReturnsController, RouteAliasController, RouteDefaultBreaksConstraintController, RoutelessExclusiveController, SecondUnprefixedInheritingController, SecuredInheritingController, SiteLanguageScopedController, SuccessorRouteController, TaggedController, TypedArgumentController, UnicodePathController, UnknownDeprecationSuccessorController, UnparseableDeprecationDateController, UnprefixedInheritingController, UnsupportedArgumentController};
+use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{AbstractRouteController, AliasCollidesWithRouteController, AnyMethodRequestTokenController, AuthenticatedController, BrokenAuthenticatorController, CacheIgnoresAliasedParamController, CacheIgnoresConstrainedParamController, CacheIgnoresUndeclaredParamController, CacheVaryByController, CacheVaryByWithIgnoreParamsController, CacheVaryByWithoutRequestController, CachedAuthenticatedController, CanonicalController, CaseInsensitiveController, ClassBaseParamController, ClassLevelAuthenticateController, ConflictingDefaultController, ConflictingParamController, CorsController, DeleteRequestTokenController, DeprecatedRouteController, DeprecationSunsetBeforeSinceController, DoubleClassRouteController, DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, DuplicateAliasController, DuplicateNameController, DuplicateReturnsStatusController, EmptyPathExclusiveController, EmptyPathNoPrefixController, ExclusiveController, FixtureController, ForgotClassPrefixController, GetOnlyRequestTokenController, InheritedNewsController, InheritedProductController, InheritsClassAuthenticateController, InheritsProtectedRouteCleanlyController, InlinePlaceholderController, InlinePlaceholderLegacyPathController, InvalidAuthenticatorController, InvalidClassLevelAuthenticatorController, InvalidClassLevelRateLimitController, InvalidCorsCredentialsController, InvalidRateLimitKeyController, InvalidRateLimitPolicyController, InvalidTagCacheController, InvalidatesCacheController, JsonErrorRouteController, MethodLevelExclusiveController, MultiRoutePlaceholderCacheController, NarrowsAuthenticateOnOverrideController, NoRouteMarkerController, OrphanedCorsController, OrphanedDeprecatedRouteController, OrphanedInvalidatesCacheController, OrphanedModifierController, OrphanedReturnsController, OverridingRouteController, ParamContributionController, PlaceholderExclusiveController, PlaceholderTagController, PlainService, PrefixedController, PrefixedEmptyMethodPathController, RateLimitedController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, RepeatsClassAuthenticateController, ReroutingOverrideController, ReservedDefaultKeyController, ReturnsController, RouteAliasController, RouteDefaultBreaksConstraintController, RoutelessExclusiveController, SecondUnprefixedInheritingController, SecuredInheritingController, SiteLanguageScopedController, SuccessorRouteController, TaggedController, TypedArgumentController, UnicodePathController, UnknownDeprecationSuccessorController, UnparseableDeprecationDateController, UnprefixedInheritingController, UnsupportedArgumentController};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Authentication\{DenyAuthenticator, PassAuthenticator};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Dto\CourseDto;
 use LogicException;
@@ -349,10 +349,42 @@ final class RouteCompilerPassTest extends TestCase
         $container = $this->buildContainer(['ignoring' => CacheIgnoresUndeclaredParamController::class]);
         (new RouteCompilerPass())->process($container);
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = $container->getDefinition(RouteRegistry::class)->getArgument('$cacheConfigs');
 
         self::assertSame(['utm_source', 'search'], $cacheConfigs['cache_ignores_undeclared']['ignoreParams']);
+    }
+
+    #[Test]
+    public function storesVaryByInTheCacheConfig(): void
+    {
+        $container = $this->buildContainer(['vary' => CacheVaryByController::class]);
+        (new RouteCompilerPass())->process($container);
+
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
+        $cacheConfigs = $container->getDefinition(RouteRegistry::class)->getArgument('$cacheConfigs');
+
+        self::assertSame(['page', 'price'], $cacheConfigs['cache_vary_by']['varyBy']);
+    }
+
+    #[Test]
+    public function rejectsVaryByTogetherWithIgnoreParams(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000075);
+        $this->expectExceptionMessage('sets both varyBy and ignoreParams');
+
+        $this->discover($this->buildContainer(['both' => CacheVaryByWithIgnoreParamsController::class]));
+    }
+
+    #[Test]
+    public function rejectsVaryByOnARouteWithoutARequestArgument(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000076);
+        $this->expectExceptionMessage('#[Cache(varyBy:)] on');
+
+        $this->discover($this->buildContainer(['no_request' => CacheVaryByWithoutRequestController::class]));
     }
 
     #[Test]
@@ -371,7 +403,7 @@ final class RouteCompilerPassTest extends TestCase
         $container = $this->buildContainer(['news' => PlaceholderTagController::class]);
         (new RouteCompilerPass())->process($container);
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = $container->getDefinition(RouteRegistry::class)->getArgument('$cacheConfigs');
 
         self::assertSame(['news', 'news_{id}'], $cacheConfigs['news_detail']['tags']);
@@ -781,7 +813,7 @@ final class RouteCompilerPassTest extends TestCase
         ]);
         (new RouteCompilerPass())->process($container);
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = $container->getDefinition(RouteRegistry::class)->getArgument('$cacheConfigs');
 
         // A #[Cache] on the parent method applies to every subclass that inherits it.
@@ -896,7 +928,7 @@ final class RouteCompilerPassTest extends TestCase
         $container = $this->buildContainer(['fixture_controller' => FixtureController::class]);
         (new RouteCompilerPass())->process($container);
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = $container->getDefinition(RouteRegistry::class)->getArgument('$cacheConfigs');
 
         self::assertArrayHasKey('fixture_count', $cacheConfigs);

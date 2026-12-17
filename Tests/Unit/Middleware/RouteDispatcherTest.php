@@ -1261,6 +1261,20 @@ final class RouteDispatcherTest extends TestCase
     }
 
     #[Test]
+    public function aRequestTakingRouteWithVaryByIgnoresUndeclaredParametersInTheCacheKey(): void
+    {
+        $url = 'https://example.com/api/cached-varied';
+
+        $first = $this->dispatch($this->request('GET', $url.'?page=1'));
+        $tracked = $this->dispatch($this->request('GET', $url.'?page=1&utm_source=newsletter'));
+        $otherPage = $this->dispatch($this->request('GET', $url.'?page=2'));
+
+        self::assertSame('MISS', $first->getHeaderLine('X-TYPO3-API-Cache'));
+        self::assertSame('HIT', $tracked->getHeaderLine('X-TYPO3-API-Cache'));
+        self::assertSame('MISS', $otherPage->getHeaderLine('X-TYPO3-API-Cache'));
+    }
+
+    #[Test]
     public function marksACacheMissThenHitViaTheStatusHeader(): void
     {
         $first = $this->dispatch($this->request('GET', 'https://example.com/api/cached'));
@@ -1561,6 +1575,7 @@ final class RouteDispatcherTest extends TestCase
             'dev' => ['path' => '/api/dev', 'methods' => ['GET'], 'controller' => 'ctrl::dev', 'env' => 'Development', 'requirements' => []],
             'sharedEnvRead' => ['path' => '/api/shared-env', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => []],
             'sharedEnvWrite' => ['path' => '/api/shared-env', 'methods' => ['POST'], 'controller' => 'ctrl::submit', 'env' => 'Development', 'requirements' => []],
+            'cachedVaried' => ['path' => '/api/cached-varied', 'methods' => ['GET'], 'controller' => 'ctrl::sorted', 'env' => null, 'requirements' => []],
             'cached' => ['path' => '/api/cached', 'methods' => ['GET'], 'controller' => 'ctrl::cached', 'env' => null, 'requirements' => []],
             'guarded' => ['path' => '/api/guarded', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => ['q' => '\d+']],
             'posted' => ['path' => '/api/posted', 'methods' => ['POST'], 'controller' => 'ctrl::submit', 'env' => null, 'requirements' => ['n' => '\d+']],
@@ -1591,11 +1606,12 @@ final class RouteDispatcherTest extends TestCase
             'scopedRenamed' => ['path' => '/api/scoped-renamed', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => [], 'sites' => ['other-site'], 'legacyPaths' => ['/api/old-scoped-renamed'], 'legacyAlias' => true],
         ];
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = [
-            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => []],
+            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []],
             // Combined with an authenticator below — the dispatcher must force no-store regardless.
-            'securecached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => []],
+            'securecached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []],
+            'cachedVaried' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => ['page']],
         ];
 
         /** @var array<string, array{limit: int, interval: string, policy: string, keyBy: string}> $rateLimits */
@@ -1621,6 +1637,7 @@ final class RouteDispatcherTest extends TestCase
             'typed' => [$id],
             'dev' => [],
             'cached' => [],
+            'cachedVaried' => [$request],
             'guarded' => [],
             'posted' => [$request],
             'limited' => [],

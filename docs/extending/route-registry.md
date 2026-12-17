@@ -20,7 +20,7 @@ public function __construct(
 | `getArguments(string $routeName): list<array{name, type, source, nullable, hasDefault, default, min?, max?, minLength?, maxLength?}>` | The controller method's parameters, in declaration order. The four optional keys carry a [`#[Param]` value constraint](../usage/param-attribute.md#value-constraints) and are present only when it was set |
 | `getAuthenticators(string $routeName): list<array{service, options}>` | OR-combined authenticators; empty means public |
 | `getRequestTokenScope(string $routeName): ?string` | The expected CSRF scope, or `null` |
-| `getCacheConfig(string $routeName): ?array{lifetime, tags, ignoreParams}` | Response-cache config, or `null` |
+| `getCacheConfig(string $routeName): ?array{lifetime, tags, ignoreParams, varyBy}` | Response-cache config, or `null` |
 | `getInvalidatedCacheTags(string $routeName): list<string>` | The `#[InvalidatesCache]` tags flushed after a 2xx or 3xx response; empty when none |
 | `getRateLimit(string $routeName): ?array{limit, interval, policy, keyBy}` | Rate-limit config, or `null` |
 | `getCorsConfig(string $routeName): ?array{allowedOrigins, allowedHeaders, allowCredentials, exposeHeaders, maxAge}` | The route's own `#[Cors]` override, or `null` when it falls back to the global CORS configuration |

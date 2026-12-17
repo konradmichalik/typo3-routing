@@ -579,9 +579,9 @@ final class RouteInvokerTest extends TestCase
             'scopedLanguageOther' => ['path' => '/api/scoped-language-other', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => [], 'languages' => [1]],
         ];
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
         $cacheConfigs = [
-            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => []],
+            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []],
         ];
 
         /** @var array<string, array{limit: int, interval: string, policy: string, keyBy: string}> $rateLimits */

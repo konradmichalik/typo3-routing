@@ -721,7 +721,7 @@ final class RouteRegistryTest extends TestCase
         $registry = new RouteRegistry(
             [],
             new ServiceLocator([]),
-            ['cached' => ['lifetime' => 60, 'tags' => ['pages'], 'ignoreParams' => ['search']]],
+            ['cached' => ['lifetime' => 60, 'tags' => ['pages'], 'ignoreParams' => ['search'], 'varyBy' => []]],
         );
 
         $config = $registry->getCacheConfig('cached');

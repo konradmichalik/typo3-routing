@@ -119,7 +119,7 @@ final class ResponseCacheManager
      * routes that never opted into #[Cache] (or a non-GET/HEAD method) — the header's mere presence
      * tells a client whether caching applies to this route at all.
      *
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cacheConfig
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cacheConfig
      */
     public function withCacheStatus(ResponseInterface $response, ?array $cacheConfig, ServerRequestInterface $request, string $status): ResponseInterface
     {
@@ -138,10 +138,11 @@ final class ResponseCacheManager
      * @param list<string>                                                                                                   $ignoreParams
      * @param list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}> $arguments    the route's argument specs, see RouteRegistry::getArguments()
      * @param list<string>                                                                                                   $tags         the route's cache tags with placeholders resolved
+     * @param list<string>                                                                                                   $varyBy       when not empty, the only top-level query and body keys of a request-taking route that enter the key
      */
-    public function buildKey(array $match, ServerRequestInterface $request, array $ignoreParams, array $arguments, array $tags = []): ?string
+    public function buildKey(array $match, ServerRequestInterface $request, array $ignoreParams, array $arguments, array $tags = [], array $varyBy = []): ?string
     {
-        $inputs = $this->consumedInputs($match, $request, $ignoreParams, $arguments);
+        $inputs = $this->consumedInputs($match, $request, $ignoreParams, $arguments, $varyBy);
         if (null === $inputs) {
             return null;
         }
@@ -179,18 +180,22 @@ final class ResponseCacheManager
      * @param array<string, mixed>                                                                                           $match
      * @param list<string>                                                                                                   $ignoreParams
      * @param list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}> $arguments
+     * @param list<string>                                                                                                   $varyBy
      *
      * @return array<mixed>|null
      */
-    private function consumedInputs(array $match, ServerRequestInterface $request, array $ignoreParams, array $arguments): ?array
+    private function consumedInputs(array $match, ServerRequestInterface $request, array $ignoreParams, array $arguments, array $varyBy): ?array
     {
         if (in_array('request', array_column($arguments, 'source'), true)) {
-            $ignored = array_flip($ignoreParams);
+            // `varyBy` and `ignoreParams` never meet (checked at build time), so one filter is always a no-op.
+            $keep = static fn (array $values): array => [] === $varyBy
+                ? array_diff_key($values, array_flip($ignoreParams))
+                : array_intersect_key($values, array_flip($varyBy));
 
             return self::sorted([
                 'path' => $request->getUri()->getPath(),
-                'query' => self::sorted(array_diff_key($request->getQueryParams(), $ignored)),
-                'body' => self::sorted(array_diff_key(RequestBody::toArray($request), $ignored)),
+                'query' => self::sorted($keep($request->getQueryParams())),
+                'body' => self::sorted($keep(RequestBody::toArray($request))),
             ]);
         }
 

@@ -88,6 +88,18 @@ final class RouteDebugCommandTest extends TestCase
     }
 
     #[Test]
+    public function detailShowsTheVaryByParameters(): void
+    {
+        $routes = ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]];
+        $cacheConfigs = ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => ['page', 'price']]];
+        $tester = $this->tester(new RouteRegistry($routes, new ServiceLocator([]), $cacheConfigs));
+
+        $tester->execute(['name' => 'list']);
+
+        self::assertStringContainsString('varyBy: page, price', $tester->getDisplay());
+    }
+
+    #[Test]
     public function detailFallsBackForARouteWithoutADeprecation(): void
     {
         $tester = $this->tester($this->registry());
@@ -678,8 +690,8 @@ final class RouteDebugCommandTest extends TestCase
             'example_renamed' => ['path' => '/api/example/renamed', 'methods' => ['GET'], 'controller' => 'ctrl::renamed', 'env' => null, 'requirements' => [], 'legacyPaths' => ['/api/example/old-name', '/api/example/older-name']],
         ];
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>}> $cacheConfigs */
-        $cacheConfigs = ['example_count' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => []]];
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
+        $cacheConfigs = ['example_count' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []]];
         /** @var array<string, array{limit: int, interval: string, policy: string, keyBy: string}> $rateLimits */
         $rateLimits = ['example_dev' => ['limit' => 60, 'interval' => '1 minute', 'policy' => 'sliding_window', 'keyBy' => 'ip']];
         /** @var array<string, list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}>> $arguments */

@@ -98,7 +98,7 @@ final class InvalidatesCacheResolverTest extends TestCase
     public function matchesPlaceholderTagsByShapeWhenLookingForUndeclaredTags(): void
     {
         $collected = new CollectedRoutes();
-        $collected->cacheConfigs['news_detail'] = ['lifetime' => 60, 'tags' => ['news_{id}'], 'ignoreParams' => []];
+        $collected->cacheConfigs['news_detail'] = ['lifetime' => 60, 'tags' => ['news_{id}'], 'ignoreParams' => [], 'varyBy' => []];
         $collected->cacheInvalidations['news_update'] = ['news_{uid}'];
         $collected->cacheInvalidations['news_typo'] = ['nwes_{uid}'];
 
@@ -112,7 +112,7 @@ final class InvalidatesCacheResolverTest extends TestCase
     public function warnsAboutAnInvalidationTagNoCacheDeclares(): void
     {
         $collected = new CollectedRoutes();
-        $collected->cacheConfigs['news_list'] = ['lifetime' => 60, 'tags' => ['news_list'], 'ignoreParams' => []];
+        $collected->cacheConfigs['news_list'] = ['lifetime' => 60, 'tags' => ['news_list'], 'ignoreParams' => [], 'varyBy' => []];
         $collected->cacheInvalidations['news_create'] = ['news_list', 'news_lsit', 'teaser'];
 
         $warnings = $this->captureUndeclaredTagWarnings($collected);
@@ -125,8 +125,8 @@ final class InvalidatesCacheResolverTest extends TestCase
     public function staysSilentWhenACachedRouteDeclaresEveryInvalidationTag(): void
     {
         $collected = new CollectedRoutes();
-        $collected->cacheConfigs['news_list'] = ['lifetime' => 60, 'tags' => ['news_list'], 'ignoreParams' => []];
-        $collected->cacheConfigs['teaser'] = ['lifetime' => 60, 'tags' => ['teaser'], 'ignoreParams' => []];
+        $collected->cacheConfigs['news_list'] = ['lifetime' => 60, 'tags' => ['news_list'], 'ignoreParams' => [], 'varyBy' => []];
+        $collected->cacheConfigs['teaser'] = ['lifetime' => 60, 'tags' => ['teaser'], 'ignoreParams' => [], 'varyBy' => []];
         $collected->cacheInvalidations['news_create'] = ['news_list', 'teaser'];
 
         self::assertSame([], $this->captureUndeclaredTagWarnings($collected));

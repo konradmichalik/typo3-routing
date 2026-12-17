@@ -22,7 +22,7 @@ use KonradMichalik\Typo3Routing\Cache\{CacheBypassGuard, CacheInvalidator, Respo
 use KonradMichalik\Typo3Routing\Http\{CorsHandler, CorsPreflightResolver, DeprecationHeaders, RouteUrlGenerator, SiteBasePathResolver};
 use KonradMichalik\Typo3Routing\Middleware\{DispatcherServices, RouteDispatcher};
 use KonradMichalik\Typo3Routing\RateLimit\{ClientKeyResolver, RateLimitCheck, RateLimitEnforcer};
-use KonradMichalik\Typo3Routing\Routing\{ControllerArgumentResolver, ControllerInvoker, RouteMatcher, RouteRegistry, SiteLanguageScope};
+use KonradMichalik\Typo3Routing\Routing\{ControllerInvoker, RouteMatcher, RouteRegistry, SiteLanguageScope};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Authentication\{DenyAuthenticator, FakeUser, PassAuthenticator};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{CreatesResponseCacheManager, EntityController, LanguageReadCountingRequest, RecordingUnmatchedRouteDispatcher};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Entity\Item;
@@ -40,7 +40,6 @@ use TYPO3\CMS\Core\Http\{NormalizedParams, Response, ServerRequest, Stream};
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 
 /**
  * RouteDispatcherTest.
@@ -1502,7 +1501,7 @@ final class RouteDispatcherTest extends TestCase
             RouteMatcher::class => static fn (): RouteMatcher => $matcher,
             ResponseCacheManager::class => fn (): ResponseCacheManager => $this->responseCache,
             RateLimitCheck::class => fn (): RateLimitCheck => $this->rateLimitCheck,
-            ControllerInvoker::class => fn (): ControllerInvoker => new ControllerInvoker($registry, new ControllerArgumentResolver($this->createMock(PersistenceManagerInterface::class)), $this->createMock(LogManager::class)),
+            ControllerInvoker::class => fn (): ControllerInvoker => new ControllerInvoker($registry, $this->createControllerArgumentResolver(), $this->createMock(LogManager::class)),
             AccessGuard::class => static fn (): AccessGuard => $accessGuard,
             CorsHandler::class => static fn (): CorsHandler => $cors,
             CorsPreflightResolver::class => static fn (): CorsPreflightResolver => new CorsPreflightResolver($registry, $matcher, $cors),

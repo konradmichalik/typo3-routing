@@ -1,3 +1,6 @@
 "tx_routingtest_domain_model_item"
-,"uid","pid","title"
-,1,0,"Findable Item"
+,"uid","pid","title","fe_group","sys_language_uid","l10n_parent"
+,1,0,"Findable Item","",0,0
+,2,0,"Members Item","1",0,0
+,3,0,"Members Translation","1",1,1
+,4,0,"Hidden At Login","-1",0,0

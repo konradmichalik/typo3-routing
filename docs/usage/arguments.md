@@ -70,10 +70,10 @@ public function show(News $news): ResponseInterface
 
 A malformed identifier (not an integer) yields a **400**, same as an invalid `int` parameter. A well-formed identifier with no matching record yields a **404**, regardless of whether the parameter is nullable; nullability only governs a *missing* input, not one that fails to resolve. Variadic entity parameters (`News ...$items`) are rejected at compile time.
 
-`getObjectByIdentifier()` respects Extbase's enable-fields (a hidden/deleted record resolves as **404**), but does not restrict by storage page or apply a workspace overlay: a record on any page/pid is resolvable by uid.
+A deleted, hidden, not yet started or expired record resolves as **404**, and so does a record whose `fe_group` excludes the current frontend user. This covers the bound record only: relations Extbase loads on it are not filtered by `fe_group` (see [Records](records.md#pitfalls)). Entity binding does not restrict by storage page or apply a workspace overlay: a record on any page/pid is resolvable by uid.
 
 > [!WARNING]
-> Entity binding resolves **any** valid identifier: it is a lookup, not an authorization check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
+> Apart from `fe_group`, entity binding resolves **any** valid identifier: it is a lookup, not an ownership check. A client can request `/api/news/{news}` for any uid, so a route exposing user- or tenant-scoped records must enforce access itself: guard it with [`#[Authenticate]`](authentication.md) and verify ownership in the controller. Treat the resolved object like any untrusted `id` parameter (an IDOR risk if left unchecked).
 
 Building a list *and* detail endpoint over the same table is common enough to have its own recipe: see [Records](records.md).
 

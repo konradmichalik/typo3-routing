@@ -20,7 +20,7 @@ use KonradMichalik\Ttt\Http\RequestBuilder;
 use KonradMichalik\Typo3Routing\Authentication\AccessGuard;
 use KonradMichalik\Typo3Routing\Cache\{CacheInvalidator, ResponseCacheManager};
 use KonradMichalik\Typo3Routing\Http\{RouteUrlGenerator, SiteBasePathResolver};
-use KonradMichalik\Typo3Routing\Routing\{ControllerArgumentResolver, ControllerInvoker, RouteInvoker, RouteRegistry, SiteLanguageScope};
+use KonradMichalik\Typo3Routing\Routing\{ControllerInvoker, RouteInvoker, RouteRegistry, SiteLanguageScope};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Authentication\{DenyAuthenticator, HeaderAuthenticator, PassAuthenticator};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{CreatesResponseCacheManager, EntityController, InvokerProbeController};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Entity\Item;
@@ -33,7 +33,6 @@ use TYPO3\CMS\Core\Http\{Response, ServerRequest, Stream, UploadedFile};
 use TYPO3\CMS\Core\Log\LogManager;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 
 /**
  * RouteInvokerTest.
@@ -535,7 +534,7 @@ final class RouteInvokerTest extends TestCase
 
         return new RouteInvoker(
             $registry,
-            new ControllerInvoker($registry, new ControllerArgumentResolver($this->createMock(PersistenceManagerInterface::class)), $this->createMock(LogManager::class)),
+            new ControllerInvoker($registry, $this->createControllerArgumentResolver(), $this->createMock(LogManager::class)),
             new AccessGuard($registry, $context ?? new Context()),
             new RouteUrlGenerator($registry, new SiteBasePathResolver()),
             new SiteLanguageScope($this->createMock(SiteFinder::class), $this->createMock(LogManager::class)),

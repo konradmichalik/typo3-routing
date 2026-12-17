@@ -18,6 +18,7 @@ use KonradMichalik\Typo3Routing\Middleware\RouteDispatcher;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
 use Psr\Http\Server\RequestHandlerInterface;
+use TYPO3\CMS\Core\Context\{Context, UserAspect};
 use TYPO3\CMS\Core\Http\{Response, ServerRequest};
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -59,6 +60,43 @@ final class EntityResolutionTest extends FunctionalTestCase
 
         self::assertSame(404, $response->getStatusCode());
         self::assertJsonStringEqualsJsonString('{"type":"about:blank","title":"Not Found","status":404}', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function returnsNotFoundForARecordRestrictedToAFrontendGroupTheVisitorLacks(): void
+    {
+        $response = $this->process($this->request('https://example.com/api/example/entity/2'));
+
+        self::assertSame(404, $response->getStatusCode());
+        self::assertJsonStringEqualsJsonString('{"type":"about:blank","title":"Not Found","status":404}', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function resolvesARecordHiddenAtLoginForAVisitorWithoutAFrontendUser(): void
+    {
+        $response = $this->process($this->request('https://example.com/api/example/entity/4'));
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function returnsNotFoundForATranslationRestrictedToAFrontendGroupTheVisitorLacks(): void
+    {
+        // Extbase maps the translation row onto its public default-language record, uid 1.
+        $response = $this->process($this->request('https://example.com/api/example/entity/3'));
+
+        self::assertSame(404, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function resolvesARecordRestrictedToAFrontendGroupOfTheLoggedInUser(): void
+    {
+        $this->get(Context::class)->setAspect('frontend.user', new UserAspect(null, [0, -2, 1]));
+
+        $response = $this->process($this->request('https://example.com/api/example/entity/2'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertJsonStringEqualsJsonString('{"id":2,"title":"Members Item"}', (string) $response->getBody());
     }
 
     #[Test]

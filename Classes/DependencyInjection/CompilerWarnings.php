@@ -13,7 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3Routing\DependencyInjection;
 
-use KonradMichalik\Typo3Routing\Attribute\Route;
+use KonradMichalik\Typo3Routing\Attribute\{Authenticate, Cors, DeprecatedRoute, RateLimit, Route};
+use ReflectionClass;
 use ReflectionMethod;
 
 use function array_intersect;
@@ -37,6 +38,14 @@ use const E_USER_WARNING;
  */
 final readonly class CompilerWarnings
 {
+    private const CLASS_LEVEL_ATTRIBUTES = [
+        Route::class => 'Route',
+        Authenticate::class => 'Authenticate',
+        Cors::class => 'Cors',
+        RateLimit::class => 'RateLimit',
+        DeprecatedRoute::class => 'DeprecatedRoute',
+    ];
+
     public function warnIfControllerHasNoRoute(bool $hasRoute, string $serviceId, string $markerInterface): void
     {
         if ($hasRoute) {
@@ -44,6 +53,31 @@ final readonly class CompilerWarnings
         }
 
         trigger_error(sprintf('"%s" implements %s but declares no #[Route] on any method; it will never be reachable. Add a #[Route], or remove the marker interface if the controller is unused.', $serviceId, $markerInterface), E_USER_WARNING);
+    }
+
+    /**
+     * PHP reports a class's own attributes only, so a class-level attribute on an abstract parent is
+     * gone for the concrete controller: a missing #[Authenticate] leaves the inherited routes public.
+     *
+     * @param ReflectionClass<object> $reflection the concrete controller
+     */
+    public function warnIfClassAttributesAreNotInherited(ReflectionClass $reflection, string $serviceId): void
+    {
+        foreach (self::CLASS_LEVEL_ATTRIBUTES as $attribute => $label) {
+            if ([] !== $reflection->getAttributes($attribute)) {
+                continue;
+            }
+
+            for ($parent = $reflection->getParentClass(); false !== $parent; $parent = $parent->getParentClass()) {
+                if ([] === $parent->getAttributes($attribute)) {
+                    continue;
+                }
+
+                trigger_error(sprintf('"%s" extends "%s", which declares a class-level #[%s]. PHP does not inherit class attributes, so it does not apply to the routes of this controller: repeat it on "%s".', $serviceId, $parent->getName(), $label, $reflection->getName()), E_USER_WARNING);
+
+                break;
+            }
+        }
     }
 
     /**

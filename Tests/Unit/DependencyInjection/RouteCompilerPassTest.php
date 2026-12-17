@@ -16,7 +16,7 @@ namespace KonradMichalik\Typo3Routing\Tests\Unit\DependencyInjection;
 use KonradMichalik\Typo3Routing\DependencyInjection\RouteCompilerPass;
 use KonradMichalik\Typo3Routing\Routing\RouteRegistry;
 use KonradMichalik\Typo3Routing\Tests\Support\Broken\BrokenParentService;
-use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{AbstractRouteController, AliasCollidesWithRouteController, AnyMethodRequestTokenController, AuthenticatedController, BrokenAuthenticatorController, CacheIgnoresAliasedParamController, CacheIgnoresConstrainedParamController, CacheIgnoresUndeclaredParamController, CachedAuthenticatedController, CanonicalController, CaseInsensitiveController, ClassBaseParamController, ClassLevelAuthenticateController, ConflictingDefaultController, ConflictingParamController, CorsController, DeleteRequestTokenController, DeprecatedRouteController, DeprecationSunsetBeforeSinceController, DoubleClassRouteController, DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, DuplicateAliasController, DuplicateNameController, DuplicateReturnsStatusController, EmptyPathExclusiveController, EmptyPathNoPrefixController, ExclusiveController, FixtureController, ForgotClassPrefixController, GetOnlyRequestTokenController, InheritedNewsController, InheritedProductController, InheritsProtectedRouteCleanlyController, InlinePlaceholderController, InlinePlaceholderLegacyPathController, InvalidAuthenticatorController, InvalidClassLevelAuthenticatorController, InvalidClassLevelRateLimitController, InvalidCorsCredentialsController, InvalidRateLimitKeyController, InvalidRateLimitPolicyController, InvalidTagCacheController, InvalidatesCacheController, JsonErrorRouteController, MethodLevelExclusiveController, MultiRoutePlaceholderCacheController, NarrowsAuthenticateOnOverrideController, NoRouteMarkerController, OrphanedCorsController, OrphanedDeprecatedRouteController, OrphanedInvalidatesCacheController, OrphanedModifierController, OrphanedReturnsController, OverridingRouteController, ParamContributionController, PlaceholderExclusiveController, PlaceholderTagController, PlainService, PrefixedController, PrefixedEmptyMethodPathController, RateLimitedController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, ReroutingOverrideController, ReservedDefaultKeyController, ReturnsController, RouteAliasController, RouteDefaultBreaksConstraintController, RoutelessExclusiveController, SecondUnprefixedInheritingController, SecuredInheritingController, SiteLanguageScopedController, SuccessorRouteController, TaggedController, TypedArgumentController, UnicodePathController, UnknownDeprecationSuccessorController, UnparseableDeprecationDateController, UnprefixedInheritingController, UnsupportedArgumentController};
+use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{AbstractRouteController, AliasCollidesWithRouteController, AnyMethodRequestTokenController, AuthenticatedController, BrokenAuthenticatorController, CacheIgnoresAliasedParamController, CacheIgnoresConstrainedParamController, CacheIgnoresUndeclaredParamController, CachedAuthenticatedController, CanonicalController, CaseInsensitiveController, ClassBaseParamController, ClassLevelAuthenticateController, ConflictingDefaultController, ConflictingParamController, CorsController, DeleteRequestTokenController, DeprecatedRouteController, DeprecationSunsetBeforeSinceController, DoubleClassRouteController, DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, DuplicateAliasController, DuplicateNameController, DuplicateReturnsStatusController, EmptyPathExclusiveController, EmptyPathNoPrefixController, ExclusiveController, FixtureController, ForgotClassPrefixController, GetOnlyRequestTokenController, InheritedNewsController, InheritedProductController, InheritsClassAuthenticateController, InheritsProtectedRouteCleanlyController, InlinePlaceholderController, InlinePlaceholderLegacyPathController, InvalidAuthenticatorController, InvalidClassLevelAuthenticatorController, InvalidClassLevelRateLimitController, InvalidCorsCredentialsController, InvalidRateLimitKeyController, InvalidRateLimitPolicyController, InvalidTagCacheController, InvalidatesCacheController, JsonErrorRouteController, MethodLevelExclusiveController, MultiRoutePlaceholderCacheController, NarrowsAuthenticateOnOverrideController, NoRouteMarkerController, OrphanedCorsController, OrphanedDeprecatedRouteController, OrphanedInvalidatesCacheController, OrphanedModifierController, OrphanedReturnsController, OverridingRouteController, ParamContributionController, PlaceholderExclusiveController, PlaceholderTagController, PlainService, PrefixedController, PrefixedEmptyMethodPathController, RateLimitedController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, RepeatsClassAuthenticateController, ReroutingOverrideController, ReservedDefaultKeyController, ReturnsController, RouteAliasController, RouteDefaultBreaksConstraintController, RoutelessExclusiveController, SecondUnprefixedInheritingController, SecuredInheritingController, SiteLanguageScopedController, SuccessorRouteController, TaggedController, TypedArgumentController, UnicodePathController, UnknownDeprecationSuccessorController, UnparseableDeprecationDateController, UnprefixedInheritingController, UnsupportedArgumentController};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Authentication\{DenyAuthenticator, PassAuthenticator};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Dto\CourseDto;
 use LogicException;
@@ -794,12 +794,43 @@ final class RouteCompilerPassTest extends TestCase
     #[Test]
     public function doesNotInheritAClassLevelRoutePrefixFromAnAbstractParent(): void
     {
-        $routes = $this->discover($this->buildContainer(['unprefixed' => UnprefixedInheritingController::class]));
+        $container = $this->buildContainer(['unprefixed' => UnprefixedInheritingController::class]);
+        $warnings = $this->captureWarnings($container);
 
         // ReflectionClass::getAttributes() reports a class's own attributes only, so the parent's
-        // '/api/base' + 'base_' prefix is silently absent.
+        // '/api/base' + 'base_' prefix is absent, and the build says so.
+        /** @var array<string, array{path: string}> $routes */
+        $routes = $container->getDefinition(RouteRegistry::class)->getArgument('$routes');
         self::assertSame(['inherited_ping'], array_keys($routes));
         self::assertSame('/ping', $routes['inherited_ping']['path']);
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('"unprefixed" extends', $warnings[0]);
+        self::assertStringContainsString('class-level #[Route]', $warnings[0]);
+    }
+
+    #[Test]
+    public function warnsWhenAClassLevelAuthenticateOfAnAbstractParentDoesNotReachTheSubclass(): void
+    {
+        $container = $this->buildContainer([
+            'inherits' => InheritsClassAuthenticateController::class,
+            PassAuthenticator::class => PassAuthenticator::class,
+        ]);
+
+        $warnings = $this->captureWarnings($container);
+
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('which declares a class-level #[Authenticate]', $warnings[0]);
+    }
+
+    #[Test]
+    public function staysSilentWhenTheSubclassRepeatsTheClassLevelAuthenticate(): void
+    {
+        $container = $this->buildContainer([
+            'repeats' => RepeatsClassAuthenticateController::class,
+            PassAuthenticator::class => PassAuthenticator::class,
+        ]);
+
+        self::assertSame([], $this->captureWarnings($container));
     }
 
     #[Test]
@@ -808,7 +839,7 @@ final class RouteCompilerPassTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionCode(1750000000);
 
-        $this->discover($this->buildContainer([
+        $this->captureWarnings($this->buildContainer([
             'first' => UnprefixedInheritingController::class,
             'second' => SecondUnprefixedInheritingController::class,
         ]));

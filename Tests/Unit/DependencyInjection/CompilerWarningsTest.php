@@ -16,9 +16,10 @@ namespace KonradMichalik\Typo3Routing\Tests\Unit\DependencyInjection;
 use KonradMichalik\Typo3Routing\Attribute\{Authenticate, Cache, Route};
 use KonradMichalik\Typo3Routing\DependencyInjection\CompilerWarnings;
 use KonradMichalik\Typo3Routing\Routing\RouteControllerInterface;
-use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, InheritsProtectedRouteCleanlyController, NarrowsAuthenticateOnOverrideController, OrCombinedAuthenticateBaseController, OverridesPlainMethodController, ProtectedRouteBaseController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, TwoAliasRouteBaseController, TwoRouteBaseController};
+use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{DropsAuthenticateOnOverrideController, DropsOneAliasOnOverrideController, DropsOneInheritedRouteController, InheritsClassAuthenticateController, InheritsProtectedRouteCleanlyController, NarrowsAuthenticateOnOverrideController, OrCombinedAuthenticateBaseController, OverridesPlainMethodController, ProtectedRouteBaseController, RepeatsAuthenticateOnOverrideController, RepeatsBothAliasesOnOverrideController, RepeatsBothAuthenticateOnOverrideController, RepeatsClassAuthenticateController, TwoAliasRouteBaseController, TwoRouteBaseController, UnprefixedInheritingController};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use ReflectionMethod;
 
 use function restore_error_handler;
@@ -34,6 +35,39 @@ use const E_USER_WARNING;
 #[CoversClass(CompilerWarnings::class)]
 final class CompilerWarningsTest extends TestCase
 {
+    #[Test]
+    public function warnsWhenAParentsClassLevelAuthenticateDoesNotReachTheSubclass(): void
+    {
+        $warnings = $this->captureWarnings(static fn () => (new CompilerWarnings())->warnIfClassAttributesAreNotInherited(new ReflectionClass(InheritsClassAuthenticateController::class), 'inherits_auth'));
+
+        self::assertSame(['"inherits_auth" extends "KonradMichalik\\Typo3Routing\\Tests\\Unit\\Fixtures\\AbstractAuthenticatedBaseController", which declares a class-level #[Authenticate]. PHP does not inherit class attributes, so it does not apply to the routes of this controller: repeat it on "KonradMichalik\\Typo3Routing\\Tests\\Unit\\Fixtures\\InheritsClassAuthenticateController".'], $warnings);
+    }
+
+    #[Test]
+    public function warnsWhenAParentsClassLevelRouteDoesNotReachTheSubclass(): void
+    {
+        $warnings = $this->captureWarnings(static fn () => (new CompilerWarnings())->warnIfClassAttributesAreNotInherited(new ReflectionClass(UnprefixedInheritingController::class), 'unprefixed'));
+
+        self::assertCount(1, $warnings);
+        self::assertStringContainsString('class-level #[Route]', $warnings[0]);
+    }
+
+    #[Test]
+    public function staysSilentWhenTheSubclassRepeatsTheParentsClassLevelAttribute(): void
+    {
+        $warnings = $this->captureWarnings(static fn () => (new CompilerWarnings())->warnIfClassAttributesAreNotInherited(new ReflectionClass(RepeatsClassAuthenticateController::class), 'repeats_auth'));
+
+        self::assertSame([], $warnings);
+    }
+
+    #[Test]
+    public function staysSilentWhenNoParentDeclaresAClassLevelAttribute(): void
+    {
+        $warnings = $this->captureWarnings(static fn () => (new CompilerWarnings())->warnIfClassAttributesAreNotInherited(new ReflectionClass(InheritsProtectedRouteCleanlyController::class), 'clean'));
+
+        self::assertSame([], $warnings);
+    }
+
     #[Test]
     public function findOverriddenRouteMethodReturnsNullWhenTheDeclaringClassHasNoParent(): void
     {

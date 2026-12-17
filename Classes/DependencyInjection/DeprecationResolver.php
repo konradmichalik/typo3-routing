@@ -17,10 +17,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Exception;
 use KonradMichalik\Typo3Routing\Attribute\DeprecatedRoute;
+use KonradMichalik\Typo3Routing\Routing\RouteRegistry;
 use LogicException;
 use ReflectionClass;
 use ReflectionMethod;
 
+use function array_keys;
+use function in_array;
 use function sprintf;
 
 /**
@@ -84,14 +87,28 @@ final readonly class DeprecationResolver
 
     /**
      * `successor` names a route, and route names are only fully known once every controller has been
-     * discovered — the same reason alias-versus-route collisions are checked after the fact.
+     * discovered — the same reason alias-versus-route collisions are checked after the fact. Its required
+     * placeholders are filled from the deprecated route's own path, so they must exist there.
      */
     public function assertSuccessorsExist(CollectedRoutes $collected): void
     {
+        $collection = RouteRegistry::buildCollection($collected->routes);
+
         foreach ($collected->deprecations as $name => $deprecation) {
             $successor = $deprecation['successor'];
-            if (null !== $successor && !isset($collected->routes[$successor])) {
+            if (null === $successor) {
+                continue;
+            }
+            if (!isset($collected->routes[$successor])) {
                 throw new LogicException(sprintf('#[DeprecatedRoute] on route "%s" names "%s" as its successor, but no such route is registered.', $name, $successor), 1750000034);
+            }
+
+            $successorRoute = $collection->get($successor);
+            $available = [...array_keys($successorRoute?->getDefaults() ?? []), ...($collection->get($name)?->compile()->getVariables() ?? [])];
+            foreach ($successorRoute?->compile()->getVariables() ?? [] as $variable) {
+                if (!in_array($variable, $available, true)) {
+                    throw new LogicException(sprintf('#[DeprecatedRoute] on route "%s" names "%s" as its successor, which needs the placeholder "%s" that "%s" does not declare.', $name, $successor, $variable, $name), 1750000074);
+                }
             }
         }
     }

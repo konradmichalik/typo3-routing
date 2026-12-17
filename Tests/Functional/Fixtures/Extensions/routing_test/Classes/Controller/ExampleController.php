@@ -215,6 +215,13 @@ final class ExampleController implements RouteControllerInterface
         throw new HttpProblemException(422, 'Validation failed');
     }
 
+    #[Route(path: '/api/example/old-item/{id}', name: 'example_old_item', requirements: ['id' => '\d+'])]
+    #[DeprecatedRoute(since: '2026-01-01', successor: 'example_item')]
+    public function oldItem(int $id): JsonResponse
+    {
+        return new JsonResponse(['id' => $id]);
+    }
+
     #[Route(path: '/api/example/deprecated', name: 'example_deprecated')]
     #[Cache(lifetime: 3600, tags: ['pages'])]
     #[DeprecatedRoute(since: '2026-01-01', sunset: '2026-12-31', successor: 'example_count', documentation: 'https://example.com/migrate')]

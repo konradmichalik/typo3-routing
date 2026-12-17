@@ -46,7 +46,7 @@ public function indexV1(): ResponseInterface { /* … */ }
 |-----------------|---------------|---------|--------------|
 | `since`         | `string`      | –       | When the route became deprecated. Any format `DateTimeImmutable` accepts (e.g. `'2026-03-01'`); rejected at build time if unparseable. |
 | `sunset`        | `?string`     | `null`  | When the route stops being supported, same format as `since`. Must not precede `since`: rejected at build time, naming the route. |
-| `successor`     | `?string`     | `null`  | Route name replacing this one, resolved through `RouteUrlGenerator`. An unknown route name fails the build. |
+| `successor`     | `?string`     | `null`  | Route name replacing this one, resolved through `RouteUrlGenerator`. Its placeholders are filled from the matched path of the deprecated route (`/v1/items/{id}` with successor `/v2/items/{id}` links `/v2/items/5`). An unknown route name, or one with a required placeholder the deprecated route does not declare, fails the build. |
 | `documentation` | `?string`     | `null`  | URL with migration guidance. |
 
 Every response the route produces (success, a cached hit, a conditional `304`, or any `4xx` further down the gauntlet) carries:
@@ -55,7 +55,7 @@ Every response the route produces (success, a cached hit, a conditional `304`, o
 |--------|--------|------|
 | `Deprecation` | `@1772323200` | [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745) section 2; an Item Structured Field Date, `@` plus a Unix timestamp. **Never** an HTTP-date; early drafts of the RFC used one, and that is the standard implementation mistake. |
 | `Sunset` | `Thu, 31 Dec 2026 23:59:59 GMT` | [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594) section 3; an HTTP-date, a different format for historical reasons. Omitted when `sunset` is not given. |
-| `Link: …; rel="successor-version"` | — | Present when `successor` is given. |
+| `Link: …; rel="successor-version"` | — | Present when `successor` is given. Left out, never an error, if the successor's URL cannot be generated for this request. |
 | `Link: …; rel="deprecation"` | — | Present when `documentation` is given. Both `Link` values ride in the same header when both are given. |
 
 The same declaration also sets `deprecated: true` on the OpenAPI operation, and shows in `routing:debug` (detail view and `--json`; `--deprecated` filters the table to only these routes).

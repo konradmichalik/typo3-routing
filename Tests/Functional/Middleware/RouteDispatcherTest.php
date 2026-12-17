@@ -1078,6 +1078,15 @@ final class RouteDispatcherTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function pointsTheSuccessorLinkAtTheSamePlaceholderValue(): void
+    {
+        $response = $this->process($this->request('GET', 'https://example.com/api/example/old-item/7'));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('</api/example/item/7>; rel="successor-version"', $response->getHeaderLine('Link'));
+    }
+
+    #[Test]
     public function stampsDeprecationHeadersOnAConditionalNotModifiedResponse(): void
     {
         $first = $this->process($this->request('GET', 'https://example.com/api/example/deprecated'));

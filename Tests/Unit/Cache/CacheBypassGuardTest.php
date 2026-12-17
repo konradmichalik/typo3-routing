@@ -17,7 +17,7 @@ use KonradMichalik\Typo3Routing\Cache\CacheBypassGuard;
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Authentication\FakeUser;
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
-use TYPO3\CMS\Core\Context\{Context, UserAspect};
+use TYPO3\CMS\Core\Context\{Context, UserAspect, WorkspaceAspect};
 
 /**
  * CacheBypassGuardTest.
@@ -55,6 +55,24 @@ final class CacheBypassGuardTest extends TestCase
     public function aLoggedOutFrontendUserIsNotBypassed(): void
     {
         self::assertFalse((new CacheBypassGuard($this->frontendUserContext(false)))->isBypassed());
+    }
+
+    #[Test]
+    public function aWorkspacePreviewIsBypassedWithoutALoggedInUser(): void
+    {
+        $context = new Context();
+        $context->setAspect('workspace', new WorkspaceAspect(1));
+
+        self::assertTrue((new CacheBypassGuard($context))->isBypassed());
+    }
+
+    #[Test]
+    public function theLiveWorkspaceIsNotBypassed(): void
+    {
+        $context = new Context();
+        $context->setAspect('workspace', new WorkspaceAspect(0));
+
+        self::assertFalse((new CacheBypassGuard($context))->isBypassed());
     }
 
     private function frontendUserContext(bool $loggedIn): Context

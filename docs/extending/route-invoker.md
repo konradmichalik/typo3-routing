@@ -29,6 +29,7 @@ The request the controller finally sees is synthesised from it: the route's firs
 | Site/language scope (`Route::$sites`/`$languages`) | enforced → 404 | mirrors the dispatcher: a route out of scope for the calling request's site/language must stay unreachable |
 | Mandatory placeholders, path `requirements` | enforced → 404 | such a path could never have matched, so it must not reach a controller |
 | Authentication (`#[Authenticate]`) | enforced → 401, before the input checks | a route's own access rule, independent of transport |
+| `fe_group` of a bound entity | enforced → 404 | checked against the `frontend.user` context aspect; without a frontend user the caller counts as an anonymous visitor |
 | Query/body `requirements` | enforced → 400 | part of the route's input contract |
 | Request token (`#[RequireRequestToken]`) | **skipped** | CSRF protects browser-initiated state changes; no browser is involved, and the calling client's token is not the target route's |
 | CORS, including preflight | **skipped** | no browser, no origin to negotiate |

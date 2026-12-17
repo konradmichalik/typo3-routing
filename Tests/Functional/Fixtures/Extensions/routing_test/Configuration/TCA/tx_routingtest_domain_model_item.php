@@ -15,8 +15,21 @@ return [
     'ctrl' => [
         'title' => 'Item',
         'label' => 'title',
+        'languageField' => 'sys_language_uid',
+        'transOrigPointerField' => 'l10n_parent',
+        'enablecolumns' => [
+            'fe_group' => 'fe_group',
+        ],
     ],
     'columns' => [
+        'fe_group' => [
+            'label' => 'Access',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectMultipleSideBySide',
+                'foreign_table' => 'fe_groups',
+            ],
+        ],
         'title' => [
             'label' => 'Title',
             'config' => [

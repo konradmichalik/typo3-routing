@@ -17,9 +17,9 @@ use KonradMichalik\RoutingTest\Controller\ExampleController;
 use KonradMichalik\Ttt\Assertion\JsonAssertions;
 use KonradMichalik\Ttt\Attribute\InApplicationContext;
 use KonradMichalik\Ttt\Http\RequestBuilder;
-use KonradMichalik\Typo3Routing\Routing\{ControllerArgumentResolver, ControllerInvoker, RouteRegistry};
+use KonradMichalik\Typo3Routing\Routing\{ControllerInvoker, RouteRegistry};
+use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{CreatesControllerArgumentResolver, EntityController, RouteNameController, ThrowingController};
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Entity\Item;
-use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\{EntityController, RouteNameController, ThrowingController};
 use PHPUnit\Framework\Attributes\{CoversClass, Test};
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UploadedFileInterface;
@@ -28,7 +28,6 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use TYPO3\CMS\Core\Http\{ImmediateResponseException, ServerRequest, Stream};
 use TYPO3\CMS\Core\Log\LogManager;
-use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 
 use function json_decode;
 
@@ -40,6 +39,7 @@ use function json_decode;
 #[CoversClass(ControllerInvoker::class)]
 final class ControllerInvokerTest extends TestCase
 {
+    use CreatesControllerArgumentResolver;
     use JsonAssertions;
 
     #[Test]
@@ -503,7 +503,7 @@ final class ControllerInvokerTest extends TestCase
     {
         return new ControllerInvoker(
             $this->registry(),
-            new ControllerArgumentResolver($this->createMock(PersistenceManagerInterface::class)),
+            $this->createControllerArgumentResolver(),
             $logManager ?? $this->createMock(LogManager::class),
         );
     }

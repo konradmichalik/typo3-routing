@@ -16,6 +16,7 @@ namespace KonradMichalik\Typo3Routing\Tests\Unit\Routing;
 use KonradMichalik\Ttt\Http\RequestBuilder;
 use KonradMichalik\Typo3Routing\Http\HttpProblemException;
 use KonradMichalik\Typo3Routing\Routing\{ArgumentResolutionException, ControllerArgumentResolver, EntityNotFoundException};
+use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\CreatesControllerArgumentResolver;
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Entity\Item;
 use KonradMichalik\Typo3Routing\Tests\Unit\Fixtures\Enum\{Priority, Status};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
@@ -34,13 +35,15 @@ use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
 #[CoversClass(ControllerArgumentResolver::class)]
 final class ControllerArgumentResolverTest extends TestCase
 {
+    use CreatesControllerArgumentResolver;
+
     private ControllerArgumentResolver $resolver;
     private PersistenceManagerInterface&MockObject $persistenceManager;
 
     protected function setUp(): void
     {
         $this->persistenceManager = $this->createMock(PersistenceManagerInterface::class);
-        $this->resolver = new ControllerArgumentResolver($this->persistenceManager);
+        $this->resolver = $this->createControllerArgumentResolver($this->persistenceManager);
     }
 
     #[Test]

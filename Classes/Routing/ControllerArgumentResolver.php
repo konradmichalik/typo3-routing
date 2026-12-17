@@ -55,6 +55,7 @@ final readonly class ControllerArgumentResolver
         // this resolver, runs before page-resolver, so eagerly building it here would break
         // every route, not just ones with an entity parameter.
         #[Lazy] private PersistenceManagerInterface $persistenceManager,
+        private EntityAccessGuard $entityAccessGuard,
     ) {}
 
     /**
@@ -224,7 +225,9 @@ final readonly class ControllerArgumentResolver
         }
 
         $entity = $this->persistenceManager->getObjectByIdentifier($value, $class);
-        if (null === $entity) {
+        // A record hidden from the visitor's frontend groups answers exactly like a missing one, so the
+        // response does not reveal that it exists.
+        if (!$entity instanceof DomainObjectInterface || !$this->entityAccessGuard->isAccessible($entity, (int) $value)) {
             throw new EntityNotFoundException(sprintf('No "%s" found for identifier "%s".', $class, $value), 1750000072);
         }
 

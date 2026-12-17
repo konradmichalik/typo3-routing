@@ -15,7 +15,10 @@ namespace KonradMichalik\Typo3Routing\Http;
 
 use KonradMichalik\Typo3Routing\Routing\RouteRegistry;
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
+use Symfony\Component\Routing\Exception\ExceptionInterface;
 
+use function array_flip;
+use function array_intersect_key;
 use function gmdate;
 use function implode;
 use function sprintf;
@@ -39,8 +42,10 @@ final readonly class DeprecationHeaders
      * from further down the gauntlet — never before the response cache write, so a cache hit still
      * carries it and a container rebuild after editing the attribute is never served a stale value.
      * A no-op for a route without #[DeprecatedRoute], or when no route matched at all.
+     *
+     * @param array<string, mixed> $routeParameters the matcher result: the successor takes the placeholders it declares from it
      */
-    public function decorate(ResponseInterface $response, ServerRequestInterface $request, ?string $routeName): ResponseInterface
+    public function decorate(ResponseInterface $response, ServerRequestInterface $request, ?string $routeName, array $routeParameters = []): ResponseInterface
     {
         if (null === $routeName) {
             return $response;
@@ -60,22 +65,24 @@ final readonly class DeprecationHeaders
             $response = $response->withHeader('Sunset', gmdate('D, d M Y H:i:s', $deprecation['sunset']).' GMT');
         }
 
-        $links = $this->links($request, $deprecation);
+        $links = $this->links($request, $deprecation, $routeParameters);
 
         return [] === $links ? $response : $response->withAddedHeader('Link', implode(', ', $links));
     }
 
     /**
      * @param array{since: int, sunset: int|null, successor: string|null, documentation: string|null} $deprecation
+     * @param array<string, mixed>                                                                    $routeParameters
      *
      * @return list<string>
      */
-    private function links(ServerRequestInterface $request, array $deprecation): array
+    private function links(ServerRequestInterface $request, array $deprecation, array $routeParameters): array
     {
         $links = [];
 
-        if (null !== $deprecation['successor']) {
-            $links[] = sprintf('<%s>; rel="successor-version"', $this->urlGenerator->generate($request, $deprecation['successor']));
+        $successor = null !== $deprecation['successor'] ? $this->successorUrl($request, $deprecation['successor'], $routeParameters) : null;
+        if (null !== $successor) {
+            $links[] = sprintf('<%s>; rel="successor-version"', $successor);
         }
 
         if (null !== $deprecation['documentation']) {
@@ -83,5 +90,23 @@ final readonly class DeprecationHeaders
         }
 
         return $links;
+    }
+
+    /**
+     * The successor's placeholders are filled from the matched path, other parameters stay out (they would
+     * become a query string). This runs after the controller, so a URL that cannot be generated omits the
+     * link instead of failing a request whose write already happened.
+     *
+     * @param array<string, mixed> $routeParameters
+     */
+    private function successorUrl(ServerRequestInterface $request, string $successor, array $routeParameters): ?string
+    {
+        $variables = $this->registry->getRouteCollection()->get($successor)?->compile()->getVariables() ?? [];
+
+        try {
+            return $this->urlGenerator->generate($request, $successor, array_intersect_key($routeParameters, array_flip($variables)));
+        } catch (ExceptionInterface) {
+            return null;
+        }
     }
 }

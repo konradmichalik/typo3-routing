@@ -126,7 +126,7 @@ Marks a route as deprecated: it feeds the `Deprecation`, `Sunset` and `Link` res
 | --- | --- | --- | --- |
 | `since` | `string` | required | When the route became deprecated, in any format `DateTimeImmutable` accepts; an unparseable value fails the build |
 | `sunset` | `?string` | `null` | When the route stops being supported, same format; a date before `since` fails the build |
-| `successor` | `?string` | `null` | Route name replacing this one, sent as `Link: rel="successor-version"`; an unknown route name fails the build |
+| `successor` | `?string` | `null` | Route name replacing this one, sent as `Link: rel="successor-version"` with its placeholders taken from the matched path; an unknown route name, or a required placeholder the deprecated route lacks, fails the build |
 | `documentation` | `?string` | `null` | URL with migration guidance, sent as `Link: rel="deprecation"` |
 
 ```php

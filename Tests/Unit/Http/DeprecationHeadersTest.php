@@ -92,6 +92,45 @@ final class DeprecationHeadersTest extends TestCase
     }
 
     #[Test]
+    public function fillsTheSuccessorsPlaceholdersFromTheMatchedPath(): void
+    {
+        $response = $this->decorator(['v1' => ['since' => 1, 'sunset' => null, 'successor' => 'v2', 'documentation' => null]], $this->itemRoutes())
+            ->decorate(new Response('php://temp', 200), $this->request(), 'v1', ['id' => '5']);
+
+        self::assertSame('</api/v2/item/5>; rel="successor-version"', $response->getHeaderLine('Link'));
+    }
+
+    #[Test]
+    public function fillsAnUnderscorePlaceholderTheSuccessorDeclares(): void
+    {
+        /** @var array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}> $routes */
+        $routes = ['v2' => ['path' => '/api/v2/items.{_format}', 'methods' => ['GET'], 'controller' => 'ctrl::v2', 'env' => null, 'requirements' => []]];
+        $response = $this->decorator(['v1' => ['since' => 1, 'sunset' => null, 'successor' => 'v2', 'documentation' => null]], $routes)
+            ->decorate(new Response('php://temp', 200), $this->request(), 'v1', ['_route' => 'v1', '_controller' => 'ctrl::v1', '_format' => 'json']);
+
+        self::assertSame('</api/v2/items.json>; rel="successor-version"', $response->getHeaderLine('Link'));
+    }
+
+    #[Test]
+    public function leavesParametersTheSuccessorDoesNotDeclareOutOfTheLink(): void
+    {
+        $response = $this->decorator(['v1' => ['since' => 1, 'sunset' => null, 'successor' => 'v2', 'documentation' => null]], $this->itemRoutes())
+            ->decorate(new Response('php://temp', 200), $this->request(), 'v1', ['id' => '5', 'format' => 'json', '_route' => 'v1']);
+
+        self::assertSame('</api/v2/item/5>; rel="successor-version"', $response->getHeaderLine('Link'));
+    }
+
+    #[Test]
+    public function omitsTheSuccessorLinkInsteadOfFailingWhenItCannotBeGenerated(): void
+    {
+        $response = $this->decorator(['v1' => ['since' => 1, 'sunset' => null, 'successor' => 'v2', 'documentation' => null]], $this->itemRoutes())
+            ->decorate(new Response('php://temp', 200), $this->request(), 'v1');
+
+        self::assertSame('@1', $response->getHeaderLine('Deprecation'));
+        self::assertSame('', $response->getHeaderLine('Link'));
+    }
+
+    #[Test]
     public function includesTheDocumentationLinkWhenGiven(): void
     {
         $response = $this->decorator(['v1' => ['since' => 1, 'sunset' => null, 'successor' => null, 'documentation' => 'https://example.com/migrate']])
@@ -134,6 +173,14 @@ final class DeprecationHeadersTest extends TestCase
             '</items?page=2>; rel="next",<https://example.com/migrate>; rel="deprecation"',
             $decorated->getHeaderLine('Link'),
         );
+    }
+
+    /**
+     * @return array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}>
+     */
+    private function itemRoutes(): array
+    {
+        return ['v2' => ['path' => '/api/v2/item/{id}', 'methods' => ['GET'], 'controller' => 'ctrl::v2', 'env' => null, 'requirements' => []]];
     }
 
     /**

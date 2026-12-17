@@ -170,6 +170,39 @@ final class DeprecationResolverTest extends TestCase
     }
 
     #[Test]
+    public function acceptsASuccessorWhosePlaceholdersTheDeprecatedRouteAlsoDeclares(): void
+    {
+        $collected = $this->collectedWithPaths('/api/v1/item/{id}', '/api/v2/item/{id}');
+
+        (new DeprecationResolver())->assertSuccessorsExist($collected);
+
+        $this->addToAssertionCount(1);
+    }
+
+    #[Test]
+    public function acceptsASuccessorPlaceholderThatHasADefault(): void
+    {
+        $collected = $this->collectedWithPaths('/api/v1/items', '/api/v2/items/{page}');
+        $collected->routes['v2']['defaults'] = ['page' => 1];
+
+        (new DeprecationResolver())->assertSuccessorsExist($collected);
+
+        $this->addToAssertionCount(1);
+    }
+
+    #[Test]
+    public function rejectsASuccessorWithARequiredPlaceholderTheDeprecatedRouteCannotFill(): void
+    {
+        $collected = $this->collectedWithPaths('/api/v1/items', '/api/v2/item/{id}');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000074);
+        $this->expectExceptionMessageMatches('/^#\[DeprecatedRoute\] on route "v1" names "v2" as its successor, which needs the placeholder "id" that "v1" does not declare\.$/');
+
+        (new DeprecationResolver())->assertSuccessorsExist($collected);
+    }
+
+    #[Test]
     public function doesNothingWhenNoSuccessorWasDeclared(): void
     {
         $collected = new CollectedRoutes();
@@ -191,5 +224,17 @@ final class DeprecationResolverTest extends TestCase
         $this->expectExceptionMessageMatches('/^#\[DeprecatedRoute\] on route "v1" names "v2" as its successor, but no such route is registered\.$/');
 
         (new DeprecationResolver())->assertSuccessorsExist($collected);
+    }
+
+    private function collectedWithPaths(string $deprecatedPath, string $successorPath): CollectedRoutes
+    {
+        $collected = new CollectedRoutes();
+        $collected->routes = [
+            'v1' => ['path' => $deprecatedPath, 'methods' => ['GET'], 'controller' => 'ctrl::v1', 'env' => null, 'requirements' => []],
+            'v2' => ['path' => $successorPath, 'methods' => ['GET'], 'controller' => 'ctrl::v2', 'env' => null, 'requirements' => []],
+        ];
+        $collected->deprecations = ['v1' => ['since' => 1, 'sunset' => null, 'successor' => 'v2', 'documentation' => null]];
+
+        return $collected;
     }
 }

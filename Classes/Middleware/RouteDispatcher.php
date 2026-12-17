@@ -104,25 +104,27 @@ final readonly class RouteDispatcher implements MiddlewareInterface
 
         $corsConfig = null;
         $routeName = null;
-        $response = $this->handleApiRequest($request, $path, $corsConfig, $routeName);
+        $routeParameters = [];
+        $response = $this->handleApiRequest($request, $path, $corsConfig, $routeName, $routeParameters);
         if (null === $response) {
             // Nothing claims this path exclusively, and it matched no route either — a page, presumably.
             return $handler->handle($request);
         }
 
-        return $this->finish($response, $request, $routeName, $corsConfig);
+        return $this->finish($response, $request, $routeName, $routeParameters, $corsConfig);
     }
 
     /**
+     * @param array<string, mixed>                                                                                                         $routeParameters the matcher result of the matched route
      * @param array{allowedOrigins: list<string>, allowedHeaders: string, allowCredentials: bool, exposeHeaders: string, maxAge: int}|null $corsConfig
      */
-    private function finish(ResponseInterface $response, ServerRequestInterface $request, ?string $routeName, ?array $corsConfig): ResponseInterface
+    private function finish(ResponseInterface $response, ServerRequestInterface $request, ?string $routeName, array $routeParameters, ?array $corsConfig): ResponseInterface
     {
         // Every attribute-route response gets a correlation id, the deprecation headers of the route
         // it came from (a no-op unless it opted in), and finally the CORS headers stamped on — using
         // the matched route's own #[Cors] override when it declared one, else the global config.
         $response = RequestIdResolver::decorate($response, $request);
-        $response = $this->services->deprecation()->decorate($response, $request, $routeName);
+        $response = $this->services->deprecation()->decorate($response, $request, $routeName, $routeParameters);
         $response = $this->services->cors()->decorate($response, $request, $corsConfig);
 
         // Applied once, here, so every response this middleware returns is covered — a matched dispatch,
@@ -155,10 +157,11 @@ final readonly class RouteDispatcher implements MiddlewareInterface
      * Returns null when nothing claims the path: no route matched, and no configured prefix reserves it
      * exclusively for this middleware. The caller then falls through to normal page rendering.
      *
-     * @param array{allowedOrigins: list<string>, allowedHeaders: string, allowCredentials: bool, exposeHeaders: string, maxAge: int}|null $corsConfig the matched route's own #[Cors] override, set as soon as a route matches; null when no route matched or it declares none
-     * @param string|null                                                                                                                  $routeName  the matched route's name, set as soon as a route matches (even if it then errors 4xx); null when no route matched
+     * @param array{allowedOrigins: list<string>, allowedHeaders: string, allowCredentials: bool, exposeHeaders: string, maxAge: int}|null $corsConfig      the matched route's own #[Cors] override, set as soon as a route matches; null when no route matched or it declares none
+     * @param string|null                                                                                                                  $routeName       the matched route's name, set as soon as a route matches (even if it then errors 4xx); null when no route matched
+     * @param array<string, mixed>                                                                                                         $routeParameters the matcher result, set together with $routeName
      */
-    private function handleApiRequest(ServerRequestInterface $request, string $path, ?array &$corsConfig, ?string &$routeName): ?ResponseInterface
+    private function handleApiRequest(ServerRequestInterface $request, string $path, ?array &$corsConfig, ?string &$routeName, array &$routeParameters): ?ResponseInterface
     {
         // 2. Matching → 404 / 405, or null (path not claimed exclusively, let the page router try). The
         //    matcher already left invisible routes out, so no redirect below can reveal one.
@@ -168,6 +171,7 @@ final readonly class RouteDispatcher implements MiddlewareInterface
         }
 
         $routeName = (string) ($match['_route'] ?? '');
+        $routeParameters = $match;
         $corsConfig = $this->registry->getCorsConfig($routeName);
 
         // 3a. Legacy path (opt-in): a request that reached this route through one of its old paths

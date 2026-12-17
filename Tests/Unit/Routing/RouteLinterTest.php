@@ -301,6 +301,69 @@ final class RouteLinterTest extends TestCase
     }
 
     #[Test]
+    public function flagsACachedRequestTakingRouteWithoutVaryBy(): void
+    {
+        $registry = $this->registry(
+            ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]],
+            arguments: ['list' => [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]]],
+            cacheConfigs: ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => ['utm_source'], 'varyBy' => []]],
+        );
+
+        $findings = (new RouteLinter())->lint($registry);
+
+        self::assertCount(1, $findings);
+        self::assertSame('cache-without-vary-by', $findings[0]['check']);
+        self::assertSame('warning', $findings[0]['severity']);
+        self::assertSame('list', $findings[0]['route']);
+        self::assertSame('ctrl::list', $findings[0]['controller']);
+        self::assertStringContainsString('varyBy', $findings[0]['message']);
+    }
+
+    #[Test]
+    public function doesNotFlagACachedRequestTakingRouteWithVaryBy(): void
+    {
+        $registry = $this->registry(
+            ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]],
+            arguments: ['list' => [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]]],
+            cacheConfigs: ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => ['page']]],
+        );
+
+        self::assertSame([], (new RouteLinter())->lint($registry));
+    }
+
+    #[Test]
+    public function doesNotFlagACachedRequestTakingRouteTheDispatcherNeverCaches(): void
+    {
+        $request = [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
+        $cache = ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []];
+
+        $postOnly = $this->registry(['list' => self::listRoute(['POST'])], arguments: ['list' => $request], cacheConfigs: ['list' => $cache]);
+        $authenticated = $this->registry(
+            ['list' => self::listRoute(['GET'])],
+            arguments: ['list' => $request],
+            authenticators: ['list' => [['service' => FrontendUserAuthenticator::class, 'options' => []]]],
+            cacheConfigs: ['list' => $cache],
+        );
+        $anyMethod = $this->registry(['list' => self::listRoute([])], arguments: ['list' => $request], cacheConfigs: ['list' => $cache]);
+
+        self::assertSame([], (new RouteLinter())->lint($postOnly));
+        self::assertSame([], (new RouteLinter())->lint($authenticated));
+        self::assertCount(1, (new RouteLinter())->lint($anyMethod));
+    }
+
+    #[Test]
+    public function doesNotFlagACachedRouteWithoutRequestArgumentOrAnUncachedRequestTakingRoute(): void
+    {
+        $routes = ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]];
+        $request = [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
+        $page = [['name' => 'page', 'type' => 'int', 'source' => 'query', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
+        $cache = ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []]];
+
+        self::assertSame([], (new RouteLinter())->lint($this->registry($routes, arguments: ['list' => $page], cacheConfigs: $cache)));
+        self::assertSame([], (new RouteLinter())->lint($this->registry($routes, arguments: ['list' => $request])));
+    }
+
+    #[Test]
     public function flagsASessionAuthenticatedPostRouteWithoutRequestToken(): void
     {
         $registry = $this->registry(
@@ -380,13 +443,24 @@ final class RouteLinterTest extends TestCase
     }
 
     /**
+     * @param list<string> $methods
+     *
+     * @return array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>}
+     */
+    private static function listRoute(array $methods): array
+    {
+        return ['path' => '/api/list', 'methods' => $methods, 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []];
+    }
+
+    /**
      * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int}> $routes
      * @param array<string, list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}>>                        $arguments
      * @param array<string, list<array{service: string, options: array<string, mixed>}>>                                                                           $authenticators
      * @param array<string, string>                                                                                                                                $requestTokenScopes
+     * @param array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}>                                            $cacheConfigs
      */
-    private function registry(array $routes, array $arguments = [], array $authenticators = [], array $requestTokenScopes = []): RouteRegistry
+    private function registry(array $routes, array $arguments = [], array $authenticators = [], array $requestTokenScopes = [], array $cacheConfigs = []): RouteRegistry
     {
-        return new RouteRegistry($routes, new ServiceLocator([]), arguments: $arguments, authenticators: $authenticators, requestTokenScopes: $requestTokenScopes);
+        return new RouteRegistry($routes, new ServiceLocator([]), cacheConfigs: $cacheConfigs, arguments: $arguments, authenticators: $authenticators, requestTokenScopes: $requestTokenScopes);
     }
 }

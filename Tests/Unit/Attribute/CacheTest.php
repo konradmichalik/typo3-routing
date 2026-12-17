@@ -33,15 +33,17 @@ final class CacheTest extends TestCase
         self::assertSame(86400, $cache->lifetime);
         self::assertSame([], $cache->tags);
         self::assertSame([], $cache->ignoreParams);
+        self::assertSame([], $cache->varyBy);
     }
 
     #[Test]
     public function storesAllProvidedValues(): void
     {
-        $cache = new Cache(lifetime: 3600, tags: ['tx_news_domain_model_news'], ignoreParams: ['search']);
+        $cache = new Cache(lifetime: 3600, tags: ['tx_news_domain_model_news'], ignoreParams: ['search'], varyBy: ['page']);
 
         self::assertSame(3600, $cache->lifetime);
         self::assertSame(['tx_news_domain_model_news'], $cache->tags);
         self::assertSame(['search'], $cache->ignoreParams);
+        self::assertSame(['page'], $cache->varyBy);
     }
 }

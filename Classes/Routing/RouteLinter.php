@@ -22,6 +22,7 @@ use function array_intersect;
 use function array_map;
 use function count;
 use function implode;
+use function in_array;
 use function sprintf;
 use function str_starts_with;
 use function strtoupper;
@@ -56,6 +57,7 @@ final readonly class RouteLinter
             ...$this->unsupportedPlaceholderFindings($routes),
             ...$this->unusedExclusivePrefixFindings($routes, $exclusivePrefixes),
             ...$this->missingRequestTokenFindings($registry, $routes),
+            ...$this->cacheWithoutVaryByFindings($registry, $routes),
         ];
     }
 
@@ -85,6 +87,39 @@ final readonly class RouteLinter
         }
 
         return $findings;
+    }
+
+    /**
+     * A request-taking controller may read any parameter, so without an allow list every unknown one
+     * (`?x=1`, `utm_*`, `gclid`) writes a new cache entry.
+     *
+     * @param array<string, array{path: string, methods: list<string>, controller: string, env: string|null, requirements: array<string, string>, priority?: int, defaults?: array<string, mixed>, schemes?: list<string>, host?: string|null, description?: string|null, caseInsensitive?: bool}> $routes
+     *
+     * @return list<array{severity: 'warning'|'info', check: string, route: string|null, controller: string|null, message: string}>
+     */
+    private function cacheWithoutVaryByFindings(RouteRegistry $registry, array $routes): array
+    {
+        $unkeyed = array_filter(
+            $routes,
+            function (array $route, string $name) use ($registry): bool {
+                $cache = $registry->getCacheConfig($name);
+
+                // The dispatcher only caches GET (and HEAD) of a route without an authenticator.
+                return null !== $cache && [] === $cache['varyBy']
+                    && $this->methodsOverlap($route['methods'], ['GET'])
+                    && [] === $registry->getAuthenticators($name)
+                    && in_array('request', array_column($registry->getArguments($name), 'source'), true);
+            },
+            \ARRAY_FILTER_USE_BOTH,
+        );
+
+        return array_map(static fn (array $route, string $name): array => [
+            'severity' => 'warning',
+            'check' => 'cache-without-vary-by',
+            'route' => $name,
+            'controller' => $route['controller'],
+            'message' => 'Route caches a controller that takes the request, so every unknown query or body parameter writes a new cache entry. Add #[Cache(varyBy: [...])] with the parameters the controller reads.',
+        ], $unkeyed, array_keys($unkeyed));
     }
 
     /**

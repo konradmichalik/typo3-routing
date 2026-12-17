@@ -473,9 +473,9 @@ final readonly class RouteDispatcher implements MiddlewareInterface
      * Returns the response to send — ETag-tagged when cached (so the first response and later cache hits
      * share the validator), otherwise the response unchanged.
      *
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cacheConfig
-     * @param string|null                                                               $key         see cacheKey(), null never writes
-     * @param array<string, mixed>                                                      $match
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cacheConfig
+     * @param string|null                                                                                     $key         see cacheKey(), null never writes
+     * @param array<string, mixed>                                                                            $match
      */
     private function writeCache(?array $cacheConfig, ?string $key, array $match, ResponseInterface $response): ResponseInterface
     {
@@ -494,8 +494,8 @@ final readonly class RouteDispatcher implements MiddlewareInterface
      * The key of a cacheable GET, null for everything that never touches the cache: no #[Cache], another
      * method, a bypassing backend or frontend user, or an invalid consumed value (it answers 400 uncached).
      *
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>}|null $cacheConfig
-     * @param array<string, mixed>                                                      $match
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cacheConfig
+     * @param array<string, mixed>                                                                            $match
      */
     private function cacheKey(?array $cacheConfig, array $match, ServerRequestInterface $request): ?string
     {
@@ -506,6 +506,6 @@ final readonly class RouteDispatcher implements MiddlewareInterface
         $arguments = $this->registry->getArguments((string) ($match['_route'] ?? ''));
         $tags = CacheTagPlaceholders::resolve($cacheConfig['tags'], $match);
 
-        return $this->services->cache()->buildKey($match, $request, $cacheConfig['ignoreParams'], $arguments, $tags);
+        return $this->services->cache()->buildKey($match, $request, $cacheConfig['ignoreParams'], $arguments, $tags, $cacheConfig['varyBy']);
     }
 }

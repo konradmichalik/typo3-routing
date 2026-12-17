@@ -21,6 +21,8 @@ use LogicException;
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
+use function sprintf;
+
 /**
  * ParamConstraintGuardTest.
  *
@@ -310,6 +312,67 @@ final class ParamConstraintGuardTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         ParamConstraintGuard::assertNotIgnoredByCache([$this->spec('page', 'int', 'input', [])], ['utm_source'], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function rejectsVaryByTogetherWithIgnoreParams(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000075);
+        $this->expectExceptionMessage('#[Cache] on "ctrl::list()" sets both varyBy and ignoreParams. varyBy is an allow list and ignoreParams a deny list, use only one of them.');
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', [])], ['ignoreParams' => ['utm_source'], 'varyBy' => ['page']], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function rejectsVaryByWithoutARequestArgument(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000076);
+        $this->expectExceptionMessage('#[Cache(varyBy:)] on "ctrl::list()" has no effect: the controller takes no request argument, so the key already holds only its declared arguments. Remove varyBy.');
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('page', 'int', 'query', [])], ['ignoreParams' => [], 'varyBy' => ['page']], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function rejectsVaryByOmittingAnArgumentTheControllerReads(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000077);
+        $this->expectExceptionMessage('#[Cache(varyBy:)] on "ctrl::list()" omits "page", which a controller argument reads. A cached response would be served for every value of it. Add it to varyBy.');
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('page', 'int', 'query', [])], ['ignoreParams' => [], 'varyBy' => ['sort']], 'ctrl::list()');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function varyByEntriesThatNeverMatch(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'nested' => ['price[gte]'];
+    }
+
+    #[Test]
+    #[DataProvider('varyByEntriesThatNeverMatch')]
+    public function rejectsAVaryByEntryThatIsNoTopLevelKey(string $entry): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000078);
+        $this->expectExceptionMessage(sprintf('lists "%s", which is no top-level query or body key', $entry));
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', [])], ['ignoreParams' => [], 'varyBy' => [$entry]], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function acceptsVaryByOnARequestTakingRouteAndNoVaryByAnywhere(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', [])], ['ignoreParams' => [], 'varyBy' => ['page']], 'ctrl::list()');
+        // A declared argument that varyBy names, and a path placeholder, which the key holds through the path anyway.
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('page', 'int', 'query', []), $this->spec('id', 'int', 'path', [])], ['ignoreParams' => [], 'varyBy' => ['page']], 'ctrl::list()');
+        ParamConstraintGuard::assertVaryBy([$this->spec('page', 'int', 'query', [])], ['ignoreParams' => ['utm_source'], 'varyBy' => []], 'ctrl::list()');
     }
 
     /**

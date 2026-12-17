@@ -100,6 +100,41 @@ final class ParamConstraintGuard
         }
     }
 
+    /**
+     * `varyBy` narrows the raw input a request-taking controller reads. Without such an argument the key already
+     * holds the declared values only, so the option would do nothing.
+     *
+     * @param list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}> $specs
+     * @param array{ignoreParams: list<string>, varyBy: list<string>}                                                        $cache
+     */
+    public static function assertVaryBy(array $specs, array $cache, string $where): void
+    {
+        if ([] === $cache['varyBy']) {
+            return;
+        }
+
+        if ([] !== $cache['ignoreParams']) {
+            throw new LogicException(sprintf('#[Cache] on "%s" sets both varyBy and ignoreParams. varyBy is an allow list and ignoreParams a deny list, use only one of them.', $where), 1750000075);
+        }
+
+        if (!in_array('request', array_column($specs, 'source'), true)) {
+            throw new LogicException(sprintf('#[Cache(varyBy:)] on "%s" has no effect: the controller takes no request argument, so the key already holds only its declared arguments. Remove varyBy.', $where), 1750000076);
+        }
+
+        foreach ($cache['varyBy'] as $name) {
+            // Only top-level keys are compared, so a nested name would never match and one entry would serve every value.
+            if ('' === $name || str_contains($name, '[')) {
+                throw new LogicException(sprintf('#[Cache(varyBy:)] on "%s" lists "%s", which is no top-level query or body key. Name the top-level key, nested values (price[gte]) follow it.', $where, $name), 1750000078);
+            }
+        }
+
+        foreach ($specs as $spec) {
+            if (!in_array($spec['source'], ['path', 'host', 'request', 'upload'], true) && !in_array($spec['name'], $cache['varyBy'], true)) {
+                throw new LogicException(sprintf('#[Cache(varyBy:)] on "%s" omits "%s", which a controller argument reads. A cached response would be served for every value of it. Add it to varyBy.', $where, $spec['name']), 1750000077);
+            }
+        }
+    }
+
     private static function coerced(mixed $value, ?string $type): mixed
     {
         return match (true) {

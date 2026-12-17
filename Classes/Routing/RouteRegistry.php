@@ -59,12 +59,12 @@ final class RouteRegistry
      * @param list<string>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $staticPrefixes
      * @param array<string, array<string, string>>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                $paramDescriptions
      * @param array<string, list<string>>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $optionalInputs
-     * @param list<string>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $caseInsensitivePrefixes
-     * @param list<string>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $classExclusivePrefixes
+     * @param list<string>|null                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   $caseInsensitivePrefixes
+     * @param list<string>|null                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   $classExclusivePrefixes
      * @param array<string, array{since: int, sunset: int|null, successor: string|null, documentation: string|null}>                                                                                                                                                                                                                                                                                                                                                                                                                                                              $deprecations
      * @param array<string, list<array{status: int, schema: class-string|null, collection: bool, description: string|null}>>                                                                                                                                                                                                                                                                                                                                                                                                                                                      $returns
      * @param array<string, string>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               $aliases
-     * @param list<string>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        $legacyPrefixes
+     * @param list<string>|null                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   $legacyPrefixes
      * @param array<string, bool>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 $jsonErrorRoutes
      * @param array<string, list<string>>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         $cacheInvalidations
      */
@@ -82,12 +82,14 @@ final class RouteRegistry
         private readonly array $staticPrefixes = [],
         private readonly array $paramDescriptions = [],
         private readonly array $optionalInputs = [],
-        private readonly array $caseInsensitivePrefixes = [],
-        private readonly array $classExclusivePrefixes = [],
+        // The three prefix lists: null means "not derived at build time" (a registry wired by hand) and is
+        // derived at runtime. An empty list is final and not recomputed per request.
+        private readonly ?array $caseInsensitivePrefixes = null,
+        private readonly ?array $classExclusivePrefixes = null,
         private readonly array $deprecations = [],
         private readonly array $returns = [],
         private readonly array $aliases = [],
-        private readonly array $legacyPrefixes = [],
+        private readonly ?array $legacyPrefixes = null,
         private readonly array $jsonErrorRoutes = [],
         private readonly array $cacheInvalidations = [],
     ) {}
@@ -259,7 +261,7 @@ final class RouteRegistry
      */
     public function getCaseInsensitivePrefixes(): array
     {
-        if ([] !== $this->caseInsensitivePrefixes || [] === $this->routes) {
+        if (null !== $this->caseInsensitivePrefixes) {
             return $this->caseInsensitivePrefixes;
         }
 
@@ -296,7 +298,7 @@ final class RouteRegistry
      */
     public function getClassExclusivePrefixes(): array
     {
-        if ([] !== $this->classExclusivePrefixes || [] === $this->routes) {
+        if (null !== $this->classExclusivePrefixes) {
             return $this->classExclusivePrefixes;
         }
 
@@ -388,7 +390,7 @@ final class RouteRegistry
      */
     public function getLegacyPrefixes(): array
     {
-        if ([] !== $this->legacyPrefixes || [] === $this->routes) {
+        if (null !== $this->legacyPrefixes) {
             return $this->legacyPrefixes;
         }
 

@@ -101,15 +101,15 @@ final class NewsController extends ResourceController { /* … */ }
 
 The abstract class contributes no routes of its own: Symfony's service autodiscovery tags abstract classes as `container.excluded`, and the compiler pass skips them a second time. Everything else is resolved per subclass. Paths and names are prefixed, `requirements` and [`#[Param]`](param-attribute.md#declaring-the-constraint-at-the-parameter) contributions are hoisted separately for each one, and inherited method attributes such as `#[Authenticate]`, `#[Cache]`, or `#[RateLimit]` apply to every subclass that inherits the method.
 
-Two rules separate this working from it failing quietly.
+Two rules separate this working from it failing.
 
 ### Every concrete controller needs its own class-level `#[Route]`
 
-Class attributes are not inherited. A `#[Route]` on the abstract parent is ignored for the subclass, and its prefix disappears without a message.
+Class attributes are not inherited. A `#[Route]` on the abstract parent is ignored for the subclass and its prefix disappears. The build warns about it, for `#[Route]` as for the other class-level attributes (`#[Authenticate]`, `#[Cors]`, `#[RateLimit]`, `#[DeprecatedRoute]`): repeat the attribute on the concrete class.
 
 The `name` prefix is what keeps two subclasses apart. Without it both inherit the same route name and the container build stops with `Duplicate attribute route name`. That is the good failure: loud, and at build time.
 
-The `path` prefix has no such safety net. If the base declares `#[Route(path: '')]` for a list route and a subclass forgets its class-level `#[Route]`, that route's path is `''`. Symfony's `Route::setPath()` silently normalizes an empty path to `/`, so the route does not merely open the [path gate](../configuration.md#path-gate) for every frontend request, it answers the site's root path, ahead of TYPO3's own page rendering.
+The `path` prefix is only warned about, the build does not stop. If the base declares `#[Route(path: '')]` for a list route and a subclass forgets its class-level `#[Route]`, that route's path is `''`. Symfony's `Route::setPath()` silently normalizes an empty path to `/`, so the route does not merely open the [path gate](../configuration.md#path-gate) for every frontend request, it answers the site's root path, ahead of TYPO3's own page rendering.
 
 ### Declare the route methods `final`
 

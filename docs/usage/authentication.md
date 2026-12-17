@@ -68,7 +68,7 @@ final class AccountController implements RouteControllerInterface
 A method's own `#[Authenticate]` attribute(s) always replace the class-level list entirely rather than combining with it: the same rule as `#[Cors]`. `routing:debug --unprotected` audits the *resolved* authenticator per route, so it reflects the class-level fallback without any extra configuration.
 
 > [!CAUTION]
-> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all**: the inherited routes become public. When sharing routes through a [base class](route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
+> A class-level attribute is **never inherited by a subclass** (PHP reflects only the concrete class's own attributes). If an abstract base declares routes *and* a class-level `#[Authenticate]`, a concrete subclass that inherits those routes without repeating the attribute gets **no fallback at all**: the inherited routes become public, and the container build warns about it. When sharing routes through a [base class](route-groups.md#sharing-route-definitions-through-a-base-class), either keep `#[Authenticate]` on the shared method (which *is* inherited) or repeat the class-level attribute on every concrete subclass.
 
 ## Built-in authenticators
 

@@ -32,7 +32,7 @@ Routes are discovered at container compile time. There is no runtime scanning an
 Gotchas:
 
 - Discovery reflects the concrete controller. Attributes on an abstract parent's methods are inherited, but PHP drops method attributes on an override. An override that repeats `#[Route]` without the parent's `#[Authenticate]` becomes a public endpoint, the compiler pass cannot detect that
-- Class-level attributes are never inherited
+- Class-level attributes are never inherited, `CompilerWarnings::warnIfClassAttributesAreNotInherited()` warns at build time when a parent class declares one the concrete controller does not repeat
 - The EditorConfig step needs `.git` visible in the container. After `git init`, run `ddev restart`
 
 ## Development commands

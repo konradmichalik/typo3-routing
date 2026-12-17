@@ -208,6 +208,10 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
             $found = $this->collectMethod($method, $serviceId, $container, $collected, $classRoute, $classCors, $classExclusivePrefix, $classDeprecation, $classRateLimit, $classAuth) || $found;
         }
 
+        if ($found) {
+            $this->compilerWarnings->warnIfClassAttributesAreNotInherited($reflection, $serviceId);
+        }
+
         return ['hasRoute' => $found, 'hasExclusiveClaim' => null !== $classExclusivePrefix];
     }
 

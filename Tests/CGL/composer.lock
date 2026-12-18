@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d9bdd61bb541ccd251f702b31057bc26",
+    "content-hash": "00a1411cc080509093b0e8db6e16d52d",
     "packages": [],
     "packages-dev": [
         {
@@ -4292,16 +4292,16 @@
         },
         {
             "name": "ssch/typo3-rector",
-            "version": "v3.18.0",
+            "version": "v3.19.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sabbelasichon/typo3-rector.git",
-                "reference": "8aa08a914269005919ef4d8da87c6e4ef9a15f70"
+                "reference": "feb264c82bf68a13eb08fd153d62486758b800b4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sabbelasichon/typo3-rector/zipball/8aa08a914269005919ef4d8da87c6e4ef9a15f70",
-                "reference": "8aa08a914269005919ef4d8da87c6e4ef9a15f70",
+                "url": "https://api.github.com/repos/sabbelasichon/typo3-rector/zipball/feb264c82bf68a13eb08fd153d62486758b800b4",
+                "reference": "feb264c82bf68a13eb08fd153d62486758b800b4",
                 "shasum": ""
             },
             "require": {
@@ -4311,8 +4311,8 @@
                 "nette/utils": "^3.2.10 || ^4.0.4",
                 "nikic/php-parser": "^5.7.0",
                 "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.1.34",
-                "rector/rector": "^2.8.3",
+                "phpstan/phpstan": "^2.4.0",
+                "rector/rector": "~2.9.3",
                 "symfony/console": "^5.4 || ^6.4 || ^7.0",
                 "symfony/filesystem": "^5.4 || ^6.4 || ^7.0",
                 "symfony/finder": "^5.4 || ^6.4 || ^7.0",
@@ -4405,8 +4405,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:57:06+00:00",
-            "published-time": "2026-12-04T09:58:04+00:00"
+            "time": "2026-12-17T22:15:43+00:00",
+            "published-time": "2026-12-17T22:18:12+00:00"
         },
         {
             "name": "symfony/config",

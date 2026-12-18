@@ -18,6 +18,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRect
 use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\{ExtEmConfRector, GeneralUtilityMakeInstanceToConstructorPropertyRector};
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
+use Ssch\TYPO3Rector\Notifications\Christmas2026;
 use Ssch\TYPO3Rector\Set\{Typo3LevelSetList, Typo3SetList};
 
 $rootPath = dirname(__DIR__, 2);
@@ -50,6 +51,8 @@ return RectorConfig::configure()
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])
     ->withSkip([
+        // typo3-rector 3.19.0 exits with code 1 from this notice's constructor, which fails CI.
+        Christmas2026::class,
         NameImportingPostRector::class => [
             'ext_localconf.php',
             'ext_tables.php',

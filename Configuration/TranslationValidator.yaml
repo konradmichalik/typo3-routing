@@ -1,0 +1,4 @@
+orphans:
+  suppressions:
+    # Added by the extension template. TYPO3 reads this key only from locallang_db.xlf.
+    - extension.title

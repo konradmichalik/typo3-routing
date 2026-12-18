@@ -64,6 +64,8 @@ Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environme
 
 CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14.3, with highest and lowest dependencies, unit and functional tests in every job. It also runs CGL (PHPStan against the locked TYPO3 13.4 and against 14.3), a security workflow and OpenSSF Scorecard.
 
+Translation files and keys are checked by `ddev composer lint:translations` (`move-elevator/typo3-translation-validator`, validation errors, orphans and missing references fail the run). The validator is not in `composer.json`: `.github/workflows/translations.yml` calls the reusable translations workflow, which installs it in CI. Locally add it first with `ddev composer config allow-plugins.move-elevator/composer-translation-validator true` and `ddev composer require --dev move-elevator/typo3-translation-validator`, and restore `composer.json` and `composer.lock` afterwards.
+
 ## Code style and static analysis
 
 - PHPStan level 8 with `phpstan-typo3-preset` (`Tests/CGL/phpstan.neon`). Custom request attributes need a `requestGetAttributeMapping` entry. Exceptions go below the marked line with a comment, the baseline is a last resort

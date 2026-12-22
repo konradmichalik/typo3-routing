@@ -54,7 +54,7 @@ public function list(int $page = 1): ResponseInterface
 
 ## Keying a request-taking route
 
-A controller that takes the request may read any parameter, so without `varyBy` every unknown one (`?x=1`, `utm_*`, `gclid`) writes a new cache entry. `ignoreParams` is a deny list and cannot cover an open set. Declare the parameters the controller reads instead:
+A controller that takes the request may read any parameter, so without `varyBy` every unknown one (`?x=1`, `utm_*`, `gclid`) writes a new cache entry. `ignoreParams` is a deny list and cannot cover an open set. Since `1.7.0`, declare the parameters the controller reads with `varyBy` instead:
 
 ```php
 #[Route(path: '/_api/estates', methods: ['GET'])]

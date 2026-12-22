@@ -19,12 +19,12 @@ public function list(int $page = 1): ResponseInterface
 }
 ```
 
-| Parameter      | Type           | Default | Description                                                                       |
-|----------------|----------------|---------|-----------------------------------------------------------------------------------|
-| `lifetime`     | `int`          | `86400` | Time to live in seconds (fallback when no tag is invalidated).                    |
-| `tags`         | `list<string>` | `[]`    | Cache tags. A tag `{table}` is flushed automatically when a record of that table changes through the DataHandler, a tag `{table}_{uid}` (e.g. `tx_news_domain_model_news_5`) when that one record does. A tag may take the value of a path parameter through a placeholder (`tx_news_domain_model_news_{id}`), see [Record tags from path parameters](#record-tags-from-path-parameters). A tag the TYPO3 cache rejects (anything but letters, digits, `_`, `%`, `-` and `&`, or longer than 250 characters, a placeholder counting as 64) fails the build. |
-| `ignoreParams` | `list<string>` | `[]`    | Query parameters excluded from the cache key. Mainly for routes whose controller takes the request, which otherwise vary on every query parameter (e.g. `utm_source`). For an open set of unknown parameters, prefer [`varyBy`](#keying-a-request-taking-route). A parameter a controller argument reads fails the build. |
-| `varyBy`       | `list<string>` | `[]`    | Allow list for a route whose controller takes the request: only these top-level query and body keys enter the cache key, every other parameter is ignored. Excludes `ignoreParams`, setting both fails the build, as does `varyBy` on a route without a request argument. See [Keying a request-taking route](#keying-a-request-taking-route). |
+| Parameter      | Type            | Default | Description                                                                       |
+|----------------|-----------------|---------|-----------------------------------------------------------------------------------|
+| `lifetime`     | `int`           | `86400` | Time to live in seconds (fallback when no tag is invalidated).                    |
+| `tags`         | `list<string>`  | `[]`    | Cache tags. A tag `{table}` is flushed automatically when a record of that table changes through the DataHandler, a tag `{table}_{uid}` (e.g. `tx_news_domain_model_news_5`) when that one record does. A tag may take the value of a path parameter through a placeholder (`tx_news_domain_model_news_{id}`), see [Record tags from path parameters](#record-tags-from-path-parameters). A tag the TYPO3 cache rejects (anything but letters, digits, `_`, `%`, `-` and `&`, or longer than 250 characters, a placeholder counting as 64) fails the build. |
+| `ignoreParams` | `list<string>`  | `[]`    | Query parameters excluded from the cache key. Mainly for routes whose controller takes the request, which otherwise vary on every query parameter (e.g. `utm_source`). For an open set of unknown parameters, prefer [`varyBy`](#keying-a-request-taking-route). A parameter a controller argument reads fails the build. |
+| `varyBy`       | `?list<string>` | `null`  | Allow list for a route whose controller takes the request. Excludes `ignoreParams`, setting both fails the build, as does `varyBy` on a route without a request argument. See [Keying a request-taking route](#keying-a-request-taking-route). |
 
 - Only **successful (`200`) GET responses** are cached. The cache key is built from route name, host, site, language and the values the controller's arguments consume (path placeholders, query, body, read and coerced the same way the arguments are resolved, minus `ignoreParams`) and the route's resolved cache tags. Host, site and language variants are cached separately and two sites never share a cache entry. Path variants the matcher accepts for one route (trailing slash, case, repeated leading slashes) share one entry.
 - Consumed values are keyed in the form the controller receives them, so `?page=1`, `?page=01` and `?page=0001` on `int $page`, `?flag=1` and `?flag=true` on `bool $flag`, or a missing, empty and explicit default value share one entry. An entity argument is keyed on its identifier and never loaded for the key.
@@ -62,12 +62,28 @@ A controller that takes the request may read any parameter, so without `varyBy` 
 public function list(ServerRequestInterface $request): JsonResponse
 ```
 
-- The key holds only the listed top-level query and body keys, nested values included (`price[gte]=10` and `price[gte]=20` get separate entries), sorted as before. `?page=1&utm_source=nl` and `?page=1` share one entry.
+`varyBy` has three states:
+
+| `varyBy`            | Query and body keys in the cache key |
+|---------------------|--------------------------------------|
+| `null` (default)    | All except `ignoreParams`            |
+| `[]`                | None                                 |
+| `['page', 'price']` | Only the listed ones                 |
+
+Use `[]` for a controller that takes the request only to read attributes such as the language. The key still holds the path, host, site, language and tags:
+
+```php
+#[Route(path: '/_api/estates/{id}', methods: ['GET'])]
+#[Cache(tags: ['tx_estates_domain_model_estate_{id}'], varyBy: [])]
+public function detail(ServerRequestInterface $request, string $id): JsonResponse
+```
+
+- With a list, the key holds only the listed top-level query and body keys, nested values included (`price[gte]=10` and `price[gte]=20` get separate entries), sorted as before. `?page=1&utm_source=nl` and `?page=1` share one entry.
 - A request carrying a parameter outside `varyBy` is served from the entry without it, it does not bypass the cache. List every parameter the controller reads, otherwise it is answered as if that parameter were absent.
 - Prefer typed controller arguments where a few parameters are enough, they are validated and coerced. Use `varyBy` for list endpoints with many optional or nested filters.
 - A parameter a controller argument reads must be listed in `varyBy`, and each entry is a top-level key (`price`, not `price[gte]`), otherwise the build fails.
 - `varyBy` does not bound the values of the listed parameters (`?page=1`, `?page=2`, …). Limit those with [`#[RateLimit]`](rate-limiting.md) or validation in the controller.
-- [`routing:lint`](../reference/commands.md#routinglint) reports a cached route that takes the request without `varyBy` as `cache-without-vary-by`.
+- [`routing:lint`](../reference/commands.md#routinglint) reports a cached route that takes the request with `varyBy` unset as `cache-without-vary-by`, `[]` is not reported.
 
 ## Record tags from path parameters
 

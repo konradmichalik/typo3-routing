@@ -186,6 +186,13 @@ final class ExampleController implements RouteControllerInterface
         return new JsonResponse(['query' => $request->getQueryParams(), 'token' => bin2hex(random_bytes(8))]);
     }
 
+    #[Route(path: '/api/example/cached-unvaried', name: 'example_cached_unvaried')]
+    #[Cache(lifetime: 3600, tags: ['pages'], varyBy: [])]
+    public function cachedUnvaried(ServerRequestInterface $request): JsonResponse
+    {
+        return new JsonResponse(['token' => bin2hex(random_bytes(8))]);
+    }
+
     #[Route(path: '/api/example/invalidate', methods: ['POST'], name: 'example_invalidate')]
     #[InvalidatesCache(tags: ['pages'])]
     public function invalidate(): JsonResponse

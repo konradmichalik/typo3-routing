@@ -1606,11 +1606,11 @@ final class RouteDispatcherTest extends TestCase
             'scopedRenamed' => ['path' => '/api/scoped-renamed', 'methods' => ['GET'], 'controller' => 'ctrl::count', 'env' => null, 'requirements' => [], 'sites' => ['other-site'], 'legacyPaths' => ['/api/old-scoped-renamed'], 'legacyAlias' => true],
         ];
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}> $cacheConfigs */
         $cacheConfigs = [
-            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []],
+            'cached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => null],
             // Combined with an authenticator below — the dispatcher must force no-store regardless.
-            'securecached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []],
+            'securecached' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => null],
             'cachedVaried' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => ['page']],
         ];
 

@@ -286,8 +286,8 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cache
-     * @param list<array{service: string, options: array<string, mixed>}>                                     $auth
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}|null $cache
+     * @param list<array{service: string, options: array<string, mixed>}>                                          $auth
      */
     private function storeRoute(Route $route, ReflectionMethod $method, string $serviceId, ?array $cache, ?RateLimit $rateLimit, array $auth, ?RequireRequestToken $requestToken, ?Cors $cors, ?DeprecatedRoute $deprecation, bool $jsonErrors, CollectedRoutes $collected, ?Route $classRoute, ?string $classExclusivePrefix): void
     {
@@ -401,8 +401,8 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null $cache
-     * @param list<array{service: string, options: array<string, mixed>}>                                     $auth
+     * @param array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}|null $cache
+     * @param list<array{service: string, options: array<string, mixed>}>                                          $auth
      */
     private function applyCache(?array $cache, array $auth, string $name, string $serviceId, ReflectionMethod $method, CollectedRoutes $collected): void
     {
@@ -452,7 +452,7 @@ final readonly class RouteCompilerPass implements CompilerPassInterface
     }
 
     /**
-     * @return array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}|null
+     * @return array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}|null
      */
     private function resolveCache(ReflectionMethod $method, string $serviceId): ?array
     {

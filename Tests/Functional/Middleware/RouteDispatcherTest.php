@@ -711,6 +711,17 @@ final class RouteDispatcherTest extends FunctionalTestCase
         self::assertSame('HIT', $repeat->getHeaderLine('X-TYPO3-API-Cache'));
     }
 
+    #[Test]
+    public function aRouteWithAnEmptyVaryByServesEveryQueryFromOneEntry(): void
+    {
+        $first = $this->process($this->request('GET', 'https://example.com/api/example/cached-unvaried?x=1'));
+        $other = $this->process($this->request('GET', 'https://example.com/api/example/cached-unvaried?x=2'));
+
+        self::assertSame('MISS', $first->getHeaderLine('X-TYPO3-API-Cache'));
+        self::assertSame('HIT', $other->getHeaderLine('X-TYPO3-API-Cache'));
+        self::assertSame((string) $first->getBody(), (string) $other->getBody());
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */

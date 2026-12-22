@@ -105,7 +105,7 @@ final class ResponseCacheManagerTest extends TestCase
     #[Test]
     public function withCacheStatusAddsTheHeaderForACacheableGetRoute(): void
     {
-        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []];
+        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => null];
         $response = $this->subject->withCacheStatus(new Response('php://temp', 200), $cacheConfig, Requests::get('https://example.com/api/x')->build(), 'HIT');
 
         self::assertSame('HIT', $response->getHeaderLine('X-TYPO3-API-Cache'));
@@ -122,7 +122,7 @@ final class ResponseCacheManagerTest extends TestCase
     #[Test]
     public function withCacheStatusOmitsTheHeaderForNonGetRequests(): void
     {
-        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []];
+        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => null];
         $response = $this->subject->withCacheStatus(new Response('php://temp', 200), $cacheConfig, Requests::post('https://example.com/api/x')->build(), 'MISS');
 
         self::assertSame('', $response->getHeaderLine('X-TYPO3-API-Cache'));
@@ -171,6 +171,25 @@ final class ResponseCacheManagerTest extends TestCase
 
         self::assertSame($base, $this->subject->buildKey(self::match(), $request(['page' => 1, 'x' => 2]), [], $arguments, varyBy: ['page']));
         self::assertNotSame($base, $this->subject->buildKey(self::match(), $request(['page' => 2, 'x' => 1]), [], $arguments, varyBy: ['page']));
+    }
+
+    #[Test]
+    public function buildKeyWithAnEmptyVaryByIgnoresEveryQueryParameter(): void
+    {
+        $arguments = [self::argument('request', 'request')];
+        $key = fn (array $query): ?string => $this->subject->buildKey(self::match(), $this->requestWithQuery($query), [], $arguments, varyBy: []);
+
+        self::assertSame($key([]), $key(['x' => '1']));
+        self::assertSame($key(['x' => '1']), $key(['x' => '2', 'utm_source' => 'nl']));
+    }
+
+    #[Test]
+    public function buildKeyWithAnEmptyVaryByIgnoresEveryBodyParameter(): void
+    {
+        $arguments = [self::argument('request', 'request')];
+        $key = fn (array $body): ?string => $this->subject->buildKey(self::match(), Requests::post('https://example.com/api/x')->withParsedBody($body)->build(), [], $arguments, varyBy: []);
+
+        self::assertSame($key([]), $key(['x' => 1]));
     }
 
     #[Test]
@@ -510,7 +529,7 @@ final class ResponseCacheManagerTest extends TestCase
     #[Test]
     public function withCacheStatusAddsTheHeaderForACacheableHeadRoute(): void
     {
-        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []];
+        $cacheConfig = ['lifetime' => 3600, 'tags' => [], 'ignoreParams' => [], 'varyBy' => null];
         $response = $this->subject->withCacheStatus(
             new Response('php://temp', 200),
             $cacheConfig,

@@ -17,7 +17,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use KonradMichalik\Typo3Routing\Command\RouteDebugCommand;
 use KonradMichalik\Typo3Routing\Routing\RouteRegistry;
-use PHPUnit\Framework\Attributes\{CoversClass, Test};
+use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -97,6 +97,31 @@ final class RouteDebugCommandTest extends TestCase
         $tester->execute(['name' => 'list']);
 
         self::assertStringContainsString('varyBy: page, price', $tester->getDisplay());
+    }
+
+    /**
+     * @return iterable<string, array{list<string>|null, string}>
+     */
+    public static function varyByStatesWithoutParameters(): iterable
+    {
+        yield 'not set' => [null, 'varyBy: -'];
+        yield 'nothing varies' => [[], 'varyBy: (none)'];
+    }
+
+    /**
+     * @param list<string>|null $varyBy
+     */
+    #[Test]
+    #[DataProvider('varyByStatesWithoutParameters')]
+    public function detailTellsAnUnsetVaryByFromAnEmptyOne(?array $varyBy, string $expected): void
+    {
+        $routes = ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]];
+        $cacheConfigs = ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => $varyBy]];
+        $tester = $this->tester(new RouteRegistry($routes, new ServiceLocator([]), $cacheConfigs));
+
+        $tester->execute(['name' => 'list']);
+
+        self::assertStringContainsString($expected, $tester->getDisplay());
     }
 
     #[Test]
@@ -690,8 +715,8 @@ final class RouteDebugCommandTest extends TestCase
             'example_renamed' => ['path' => '/api/example/renamed', 'methods' => ['GET'], 'controller' => 'ctrl::renamed', 'env' => null, 'requirements' => [], 'legacyPaths' => ['/api/example/old-name', '/api/example/older-name']],
         ];
 
-        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}> $cacheConfigs */
-        $cacheConfigs = ['example_count' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => []]];
+        /** @var array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}> $cacheConfigs */
+        $cacheConfigs = ['example_count' => ['lifetime' => 3600, 'tags' => ['pages'], 'ignoreParams' => [], 'varyBy' => null]];
         /** @var array<string, array{limit: int, interval: string, policy: string, keyBy: string}> $rateLimits */
         $rateLimits = ['example_dev' => ['limit' => 60, 'interval' => '1 minute', 'policy' => 'sliding_window', 'keyBy' => 'ip']];
         /** @var array<string, list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}>> $arguments */

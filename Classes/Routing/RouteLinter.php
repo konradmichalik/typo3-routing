@@ -105,7 +105,7 @@ final readonly class RouteLinter
                 $cache = $registry->getCacheConfig($name);
 
                 // The dispatcher only caches GET (and HEAD) of a route without an authenticator.
-                return null !== $cache && [] === $cache['varyBy']
+                return null !== $cache && null === $cache['varyBy']
                     && $this->methodsOverlap($route['methods'], ['GET'])
                     && [] === $registry->getAuthenticators($name)
                     && in_array('request', array_column($registry->getArguments($name), 'source'), true);
@@ -118,7 +118,7 @@ final readonly class RouteLinter
             'check' => 'cache-without-vary-by',
             'route' => $name,
             'controller' => $route['controller'],
-            'message' => 'Route caches a controller that takes the request, so every unknown query or body parameter writes a new cache entry. Add #[Cache(varyBy: [...])] with the parameters the controller reads.',
+            'message' => 'Route caches a controller that takes the request, so every unknown query or body parameter writes a new cache entry. Add #[Cache(varyBy: [...])] with the parameters the controller reads, or varyBy: [] if it reads none.',
         ], $unkeyed, array_keys($unkeyed));
     }
 

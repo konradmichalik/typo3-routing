@@ -344,6 +344,41 @@ final class ParamConstraintGuardTest extends TestCase
         ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('page', 'int', 'query', [])], ['ignoreParams' => [], 'varyBy' => ['sort']], 'ctrl::list()');
     }
 
+    #[Test]
+    public function rejectsAnEmptyVaryByTogetherWithIgnoreParams(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000075);
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', [])], ['ignoreParams' => ['utm_source'], 'varyBy' => []], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function rejectsAnEmptyVaryByWithoutARequestArgument(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000076);
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('page', 'int', 'query', [])], ['ignoreParams' => [], 'varyBy' => []], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function rejectsAnEmptyVaryByOmittingAnArgumentTheControllerReads(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionCode(1750000077);
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('page', 'int', 'query', [])], ['ignoreParams' => [], 'varyBy' => []], 'ctrl::list()');
+    }
+
+    #[Test]
+    public function acceptsAnEmptyVaryByNextToAPathArgument(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('id', 'int', 'path', [])], ['ignoreParams' => [], 'varyBy' => []], 'ctrl::list()');
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
@@ -372,7 +407,7 @@ final class ParamConstraintGuardTest extends TestCase
         ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', [])], ['ignoreParams' => [], 'varyBy' => ['page']], 'ctrl::list()');
         // A declared argument that varyBy names, and a path placeholder, which the key holds through the path anyway.
         ParamConstraintGuard::assertVaryBy([$this->spec('request', 'null', 'request', []), $this->spec('page', 'int', 'query', []), $this->spec('id', 'int', 'path', [])], ['ignoreParams' => [], 'varyBy' => ['page']], 'ctrl::list()');
-        ParamConstraintGuard::assertVaryBy([$this->spec('page', 'int', 'query', [])], ['ignoreParams' => ['utm_source'], 'varyBy' => []], 'ctrl::list()');
+        ParamConstraintGuard::assertVaryBy([$this->spec('page', 'int', 'query', [])], ['ignoreParams' => ['utm_source'], 'varyBy' => null], 'ctrl::list()');
     }
 
     /**

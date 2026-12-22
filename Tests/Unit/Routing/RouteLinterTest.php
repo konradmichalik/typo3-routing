@@ -306,7 +306,7 @@ final class RouteLinterTest extends TestCase
         $registry = $this->registry(
             ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]],
             arguments: ['list' => [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]]],
-            cacheConfigs: ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => ['utm_source'], 'varyBy' => []]],
+            cacheConfigs: ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => ['utm_source'], 'varyBy' => null]],
         );
 
         $findings = (new RouteLinter())->lint($registry);
@@ -332,10 +332,22 @@ final class RouteLinterTest extends TestCase
     }
 
     #[Test]
+    public function doesNotFlagACachedRequestTakingRouteThatVariesByNothing(): void
+    {
+        $registry = $this->registry(
+            ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]],
+            arguments: ['list' => [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]]],
+            cacheConfigs: ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []]],
+        );
+
+        self::assertSame([], (new RouteLinter())->lint($registry));
+    }
+
+    #[Test]
     public function doesNotFlagACachedRequestTakingRouteTheDispatcherNeverCaches(): void
     {
         $request = [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
-        $cache = ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []];
+        $cache = ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => null];
 
         $postOnly = $this->registry(['list' => self::listRoute(['POST'])], arguments: ['list' => $request], cacheConfigs: ['list' => $cache]);
         $authenticated = $this->registry(
@@ -357,7 +369,7 @@ final class RouteLinterTest extends TestCase
         $routes = ['list' => ['path' => '/api/list', 'methods' => ['GET'], 'controller' => 'ctrl::list', 'env' => null, 'requirements' => []]];
         $request = [['name' => 'request', 'type' => null, 'source' => 'request', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
         $page = [['name' => 'page', 'type' => 'int', 'source' => 'query', 'nullable' => false, 'hasDefault' => false, 'default' => null]];
-        $cache = ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => []]];
+        $cache = ['list' => ['lifetime' => 60, 'tags' => [], 'ignoreParams' => [], 'varyBy' => null]];
 
         self::assertSame([], (new RouteLinter())->lint($this->registry($routes, arguments: ['list' => $page], cacheConfigs: $cache)));
         self::assertSame([], (new RouteLinter())->lint($this->registry($routes, arguments: ['list' => $request])));
@@ -457,7 +469,7 @@ final class RouteLinterTest extends TestCase
      * @param array<string, list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}>>                        $arguments
      * @param array<string, list<array{service: string, options: array<string, mixed>}>>                                                                           $authenticators
      * @param array<string, string>                                                                                                                                $requestTokenScopes
-     * @param array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>}>                                            $cacheConfigs
+     * @param array<string, array{lifetime: int, tags: list<string>, ignoreParams: list<string>, varyBy: list<string>|null}>                                       $cacheConfigs
      */
     private function registry(array $routes, array $arguments = [], array $authenticators = [], array $requestTokenScopes = [], array $cacheConfigs = []): RouteRegistry
     {

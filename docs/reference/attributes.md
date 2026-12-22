@@ -101,7 +101,7 @@ Caches successful `GET` responses. Usage: [Caching](../usage/caching.md).
 | `lifetime` | `int` | `86400` | Time to live in seconds |
 | `tags` | `list<string>` | `[]` | Cache tags: `{table}` is flushed when any record of that table changes, `{table}_{uid}` when that record does, and a `{name}` placeholder takes a path parameter's value. A tag outside the TYPO3 tag pattern fails the build |
 | `ignoreParams` | `list<string>` | `[]` | Query parameters excluded from the cache key |
-| `varyBy` | `list<string>` | `[]` | Allow list of the query and body keys that enter the cache key of a request-taking route. Excludes `ignoreParams` |
+| `varyBy` | `?list<string>` | `null` | Allow list of the query and body keys that enter the cache key of a request-taking route: `null` sets no allow list (all keys except `ignoreParams`), `[]` lets no key in. A list excludes `ignoreParams` |
 
 ```php
 #[Cache(lifetime: 3600, tags: ['tx_news_domain_model_news'])]

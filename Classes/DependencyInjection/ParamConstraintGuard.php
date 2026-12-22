@@ -105,11 +105,11 @@ final class ParamConstraintGuard
      * holds the declared values only, so the option would do nothing.
      *
      * @param list<array{name: string, type: string|null, source: string, nullable: bool, hasDefault: bool, default: mixed}> $specs
-     * @param array{ignoreParams: list<string>, varyBy: list<string>}                                                        $cache
+     * @param array{ignoreParams: list<string>, varyBy: list<string>|null}                                                   $cache
      */
     public static function assertVaryBy(array $specs, array $cache, string $where): void
     {
-        if ([] === $cache['varyBy']) {
+        if (null === $cache['varyBy']) {
             return;
         }
 

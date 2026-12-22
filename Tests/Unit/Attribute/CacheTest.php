@@ -33,7 +33,7 @@ final class CacheTest extends TestCase
         self::assertSame(86400, $cache->lifetime);
         self::assertSame([], $cache->tags);
         self::assertSame([], $cache->ignoreParams);
-        self::assertSame([], $cache->varyBy);
+        self::assertNull($cache->varyBy);
     }
 
     #[Test]

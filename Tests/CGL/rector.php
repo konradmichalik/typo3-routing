@@ -51,7 +51,7 @@ return RectorConfig::configure()
         ExtEmConfRector::ADDITIONAL_VALUES_TO_BE_REMOVED => [],
     ])
     ->withSkip([
-        // typo3-rector 3.19.0 exits with code 1 from this notice's constructor, which fails CI.
+        // Year-end donation notice that exits with 1 and fails every run.
         Christmas2026::class,
         NameImportingPostRector::class => [
             'ext_localconf.php',

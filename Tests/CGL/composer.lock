@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b31714932e417fa61537e4258d336781",
+    "content-hash": "724503564d9c44a9ee18a24517b8af4a",
     "packages": [],
     "packages-dev": [
         {
@@ -1701,16 +1701,16 @@
         },
         {
             "name": "konradmichalik/php-cs-fixer-preset",
-            "version": "0.4.0",
+            "version": "0.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/konradmichalik/php-cs-fixer-preset.git",
-                "reference": "22f92f968ed23581a5d7e839506c4a7247d7dd77"
+                "reference": "9e6d5e4702c27330bece2a58646f62d162a00504"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/konradmichalik/php-cs-fixer-preset/zipball/22f92f968ed23581a5d7e839506c4a7247d7dd77",
-                "reference": "22f92f968ed23581a5d7e839506c4a7247d7dd77",
+                "url": "https://api.github.com/repos/konradmichalik/php-cs-fixer-preset/zipball/9e6d5e4702c27330bece2a58646f62d162a00504",
+                "reference": "9e6d5e4702c27330bece2a58646f62d162a00504",
                 "shasum": ""
             },
             "require": {
@@ -1722,7 +1722,7 @@
             "require-dev": {
                 "armin/editorconfig-cli": "^2.0",
                 "ergebnis/composer-normalize": "^2.44",
-                "konradmichalik/php-doc-block-header-fixer": "^0.4.0",
+                "konradmichalik/php-doc-block-header-fixer": "^0.5.0",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-phpunit": "^2.0",
                 "phpstan/phpstan-symfony": "^2.0",
@@ -1758,10 +1758,10 @@
             "description": "Preset configuration for PHP-CS-Fixer",
             "support": {
                 "issues": "https://github.com/konradmichalik/php-cs-fixer-preset/issues",
-                "source": "https://github.com/konradmichalik/php-cs-fixer-preset/tree/0.4.0"
+                "source": "https://github.com/konradmichalik/php-cs-fixer-preset/tree/0.4.1"
             },
-            "time": "2026-11-24T10:59:14+00:00",
-            "published-time": "2026-11-24T10:59:48+00:00"
+            "time": "2027-01-01T17:45:45+00:00",
+            "published-time": "2027-01-01T17:47:13+00:00"
         },
         {
             "name": "konradmichalik/php-doc-block-header-fixer",

@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * This file is part of the "typo3_routing" TYPO3 CMS extension.
  *
- * (c) 2026 Konrad Michalik <hej@konradmichalik.dev>
+ * (c) 2026-2027 Konrad Michalik <hej@konradmichalik.dev>
  *
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
@@ -309,7 +309,7 @@ final class ArgumentSpecFactory
             return $class;
         }
 
-        throw new LogicException(sprintf('Unsupported object type "%s" on parameter "$%s" of "%s". Only scalars, backed enums, Extbase domain objects, the PSR-7 request and Psr\\Http\\Message\\UploadedFileInterface are resolvable.', $class, $name, $where), 1750000004);
+        throw new LogicException(sprintf('Unsupported object type "%s" on parameter "$%s" of "%s". Only scalars, backed enums, Extbase domain objects, the PSR-7 request and '.UploadedFileInterface::class.' are resolvable.', $class, $name, $where), 1750000004);
     }
 
     /**

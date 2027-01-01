@@ -309,7 +309,7 @@ final class ArgumentSpecFactory
             return $class;
         }
 
-        throw new LogicException(sprintf('Unsupported object type "%s" on parameter "$%s" of "%s". Only scalars, backed enums, Extbase domain objects, the PSR-7 request and Psr\\Http\\Message\\UploadedFileInterface are resolvable.', $class, $name, $where), 1750000004);
+        throw new LogicException(sprintf('Unsupported object type "%s" on parameter "$%s" of "%s". Only scalars, backed enums, Extbase domain objects, the PSR-7 request and '.UploadedFileInterface::class.' are resolvable.', $class, $name, $where), 1750000004);
     }
 
     /**
